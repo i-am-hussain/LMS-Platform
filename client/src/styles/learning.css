@@ -9,12 +9,18 @@
   background: #0b1411;
 }
 
+.video-player__ik {
+  width: 100%;
+  height: 100%;
+}
+
 .video-player .video-js {
   width: 100% !important;
   height: 100% !important;
 }
 
-.video-player > .video-js {
+.video-player > .video-js,
+.video-player__ik > .video-js {
   position: relative;
 }
 
@@ -153,7 +159,9 @@
   font-family: var(--font-body);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .learn-nav-btn:hover {
@@ -266,7 +274,9 @@
   font-family: var(--font-body);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .lesson-row:hover:not(:disabled) {
