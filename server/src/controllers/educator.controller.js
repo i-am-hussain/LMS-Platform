@@ -1,10 +1,23 @@
-import mongoose from 'mongoose';
-import { Course } from '../models/Course.js';
-import { Enrollment } from '../models/Enrollment.js';
-import { ApiError, asyncHandler } from '../utils/ApiError.js';
-import { calculateProgress, serializeUser } from '../utils/serializers.js';
+import mongoose from "mongoose";
+import { Course } from "../models/Course.js";
+import { Enrollment } from "../models/Enrollment.js";
+import { ApiError, asyncHandler } from "../utils/ApiError.js";
+import { calculateProgress, serializeUser } from "../utils/serializers.js";
 
-const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /** Six buckets ending with the current month, oldest first. */
 function lastSixMonths() {
@@ -38,13 +51,15 @@ function roundMoney(value) {
 
 /** GET /api/educator/overview — studio stats, monthly earnings and course list. */
 export const overview = asyncHandler(async (req, res) => {
-  const courses = await Course.find({ educator: req.user._id }).sort({ createdAt: -1 });
+  const courses = await Course.find({ educator: req.user._id }).sort({
+    createdAt: -1,
+  });
   const courseIds = courses.map((course) => course._id);
 
   const enrollments = await Enrollment.find({ course: { $in: courseIds } })
     .sort({ enrolledAt: -1 })
-    .populate('student', 'name email avatarUrl')
-    .populate('course', 'title thumbnailUrl price lessons');
+    .populate("student", "name email avatarUrl")
+    .populate("course", "title thumbnailUrl price lessons");
 
   const monthly = lastSixMonths();
   const studentIds = new Set();
@@ -103,21 +118,25 @@ export const overview = asyncHandler(async (req, res) => {
         lessonCount: course.lessons.length,
         enrollmentCount: stats.students,
         revenue: roundMoney(stats.revenue),
-        avgProgress: stats.students ? Math.round(stats.progressSum / stats.students) : 0,
+        avgProgress: stats.students
+          ? Math.round(stats.progressSum / stats.students)
+          : 0,
       };
     })
-    .sort((a, b) => b.revenue - a.revenue || b.enrollmentCount - a.enrollmentCount);
+    .sort(
+      (a, b) => b.revenue - a.revenue || b.enrollmentCount - a.enrollmentCount,
+    );
 
   const recentEnrollments = enrollments
     .filter((item) => item.course)
     .slice(0, 8)
     .map((item) => ({
       _id: String(item._id),
-      student: serializeUser(item.student),
+      student: serializeUser(item.student, { includeEmail: true }),
       course: {
         _id: String(item.course._id),
         title: item.course.title,
-        thumbnailUrl: item.course.thumbnailUrl || '',
+        thumbnailUrl: item.course.thumbnailUrl || "",
       },
       amountPaid: roundMoney(item.amountPaid),
       enrolledAt: item.enrolledAt,
@@ -130,12 +149,20 @@ export const overview = asyncHandler(async (req, res) => {
       totalStudents: studentIds.size,
       totalEnrollments,
       totalCourses: courses.length,
-      publishedCount: courses.filter((course) => course.status === 'published').length,
-      draftCount: courses.filter((course) => course.status === 'draft').length,
-      avgCompletion: totalEnrollments ? Math.round(progressSum / totalEnrollments) : 0,
-      completionRate: totalEnrollments ? Math.round((completedCount / totalEnrollments) * 100) : 0,
+      publishedCount: courses.filter((course) => course.status === "published")
+        .length,
+      draftCount: courses.filter((course) => course.status === "draft").length,
+      avgCompletion: totalEnrollments
+        ? Math.round(progressSum / totalEnrollments)
+        : 0,
+      completionRate: totalEnrollments
+        ? Math.round((completedCount / totalEnrollments) * 100)
+        : 0,
     },
-    monthly: monthly.map(({ key: _key, ...rest }) => ({ ...rest, revenue: roundMoney(rest.revenue) })),
+    monthly: monthly.map(({ key: _key, ...rest }) => ({
+      ...rest,
+      revenue: roundMoney(rest.revenue),
+    })),
     courses: courseRows,
     recentEnrollments,
   });
@@ -144,24 +171,27 @@ export const overview = asyncHandler(async (req, res) => {
 /** GET /api/educator/courses/:id/analytics — one course, with lesson-level detail. */
 export const courseAnalytics = asyncHandler(async (req, res) => {
   const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) throw new ApiError(404, 'Course not found.');
+  if (!mongoose.isValidObjectId(id))
+    throw new ApiError(404, "Course not found.");
 
   const course = await Course.findById(id);
-  if (!course) throw new ApiError(404, 'Course not found.');
+  if (!course) throw new ApiError(404, "Course not found.");
   if (String(course.educator) !== String(req.user._id)) {
-    throw new ApiError(403, 'You can only see analytics for your own courses.');
+    throw new ApiError(403, "You can only see analytics for your own courses.");
   }
 
   const enrollments = await Enrollment.find({ course: course._id })
     .sort({ enrolledAt: -1 })
-    .populate('student', 'name email avatarUrl');
+    .populate("student", "name email avatarUrl");
 
   const monthly = lastSixMonths();
   let revenue = 0;
   let progressSum = 0;
   let completedCount = 0;
   let students = 0;
-  const lessonCompletions = new Map(course.lessons.map((lesson) => [String(lesson._id), 0]));
+  const lessonCompletions = new Map(
+    course.lessons.map((lesson) => [String(lesson._id), 0]),
+  );
 
   const studentRows = enrollments.map((item) => {
     const info = calculateProgress(course, item);
@@ -177,7 +207,7 @@ export const courseAnalytics = asyncHandler(async (req, res) => {
     }
     return {
       _id: String(item._id),
-      student: serializeUser(item.student),
+      student: serializeUser(item.student, { includeEmail: true }),
       amountPaid: roundMoney(item.amountPaid),
       enrolledAt: item.enrolledAt,
       progress: info.progress,
@@ -202,7 +232,7 @@ export const courseAnalytics = asyncHandler(async (req, res) => {
     course: {
       _id: String(course._id),
       title: course.title,
-      thumbnailUrl: course.thumbnailUrl || '',
+      thumbnailUrl: course.thumbnailUrl || "",
       status: course.status,
       price: course.price,
       lessonCount: course.lessons.length,
@@ -211,10 +241,15 @@ export const courseAnalytics = asyncHandler(async (req, res) => {
       revenue: roundMoney(revenue),
       students,
       completedStudents: completedCount,
-      completionRate: students ? Math.round((completedCount / students) * 100) : 0,
+      completionRate: students
+        ? Math.round((completedCount / students) * 100)
+        : 0,
       avgProgress: students ? Math.round(progressSum / students) : 0,
     },
-    monthly: monthly.map(({ key: _key, ...rest }) => ({ ...rest, revenue: roundMoney(rest.revenue) })),
+    monthly: monthly.map(({ key: _key, ...rest }) => ({
+      ...rest,
+      revenue: roundMoney(rest.revenue),
+    })),
     lessons,
     students: studentRows,
   });
