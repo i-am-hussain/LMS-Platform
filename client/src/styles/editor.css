@@ -1,0 +1,689 @@
+/* ------------------------------------------------------------------
+   Course editor, upload controls and publishing checklist
+   ------------------------------------------------------------------ */
+.editor-page {
+  padding: 26px 0 40px;
+}
+
+.editor-head {
+  margin-bottom: 26px;
+}
+
+.editor-head h1 {
+  margin-bottom: 10px;
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+
+.editor-head__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 26px;
+  align-items: start;
+}
+
+.editor-main {
+  min-width: 0;
+}
+
+.editor-section {
+  padding: 26px;
+  margin-bottom: 22px;
+}
+
+.editor-section__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.editor-section__head--split {
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.editor-section__head-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.editor-section__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.editor-section__head h2 {
+  margin-bottom: 5px;
+  font-size: clamp(1.3rem, 2vw, 1.55rem);
+  letter-spacing: -0.025em;
+}
+
+.editor-section__head p {
+  max-width: 590px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.editor-section > .field,
+.editor-section > .form-row {
+  margin-bottom: 18px;
+}
+
+.editor-section > .field:last-child,
+.editor-section > .form-row:last-child {
+  margin-bottom: 0;
+}
+
+.editor-section > .btn {
+  margin-top: 4px;
+}
+
+/* ---------- Outcomes ---------- */
+.outcome-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.outcome-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.outcome-row__num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.outcome-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  outline: none;
+  background: #fffefb;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.outcome-row input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px rgba(216, 243, 107, 0.5);
+}
+
+/* ---------- Thumbnail editor ---------- */
+.thumb-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.thumb-editor__preview {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #e7e3d8;
+}
+
+.thumb-editor__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.thumb-editor__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---------- Upload controls ---------- */
+.upload-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.upload-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.upload-trigger:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--paper);
+}
+
+.upload-trigger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.upload-trigger svg {
+  flex: none;
+  color: var(--orange);
+}
+
+.upload-control--compact .upload-trigger {
+  flex: none;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+}
+
+.upload-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 22px;
+  padding-right: 20px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(16, 32, 27, 0.09);
+}
+
+.upload-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a5d136, var(--lime));
+  transition: width 0.2s ease;
+}
+
+.upload-cancel {
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+/* ---------- Lesson editor ---------- */
+.lesson-editor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lesson-editor {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface-soft);
+}
+
+.lesson-editor__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson-editor__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.lesson-editor__num {
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.lesson-editor__title strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.lesson-editor__tools {
+  display: flex;
+  gap: 5px;
+}
+
+.lesson-editor__tools .icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.lesson-editor__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.lesson-editor > .field {
+  margin-bottom: 15px;
+}
+
+.lesson-editor__media {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  gap: 18px;
+  align-items: start;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.lesson-editor__video {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lesson-video-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lesson-video-row .input {
+  flex: 1;
+  min-width: 170px;
+}
+
+.video-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.video-ready svg {
+  flex: none;
+}
+
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.switch-row input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: rgba(16, 32, 27, 0.2);
+  transition: background-color 0.18s ease;
+}
+
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.18s ease;
+}
+
+.switch-row input:checked + .switch {
+  background: var(--ink);
+}
+
+.switch-row input:checked + .switch::after {
+  background: var(--lime);
+  transform: translateX(16px);
+}
+
+.switch-row input:focus-visible + .switch {
+  outline: 3px solid rgba(255, 107, 61, 0.65);
+  outline-offset: 2px;
+}
+
+.switch-row__text strong {
+  display: block;
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.switch-row__text small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.lesson-add-bottom {
+  margin-top: 16px;
+}
+
+.lesson-editor > .lesson-video-row {
+  margin-top: -1px;
+}
+
+/* ---------- Pricing ---------- */
+.price-editor {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.price-input {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 13px;
+  background: #fffefb;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.price-input:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px rgba(216, 243, 107, 0.5);
+}
+
+.price-input > span {
+  padding-left: 14px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.price-input input {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none !important;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.price-editor__note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.price-editor__note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+/* ---------- Editor sidebar ---------- */
+.editor-side {
+  position: sticky;
+  top: 96px;
+}
+
+.editor-side__card {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.editor-side__card .eyebrow {
+  margin-bottom: 6px;
+}
+
+.editor-side__card h2 {
+  margin-bottom: 16px;
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.checklist li svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--muted-2);
+}
+
+.checklist li.is-ok {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.checklist li.is-ok svg {
+  color: var(--success);
+}
+
+.editor-side__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.editor-side__hint {
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.editor-side__note,
+.editor-side__warn {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.editor-side__warn {
+  background: #fbf2da;
+  color: #6d5220;
+}
+
+.editor-side__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 4px 0;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.editor-side__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1020px) {
+  .editor-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-side {
+    position: static;
+  }
+
+  .editor-side__card {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+@media (max-width: 720px) {
+  .editor-section {
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+
+  .thumb-editor {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-editor__grid {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    gap: 10px;
+  }
+
+  .lesson-editor__media {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .price-editor {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .editor-section__head {
+    gap: 10px;
+  }
+
+  .editor-section__num {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+  }
+
+  .lesson-editor {
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .lesson-editor__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .outcome-row__num {
+    display: none;
+  }
+
+  .upload-trigger {
+    width: 100%;
+  }
+
+  .upload-control--compact .upload-trigger {
+    width: auto;
+  }
+}
