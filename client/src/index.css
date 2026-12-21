@@ -1,0 +1,8 @@
+@import './styles/base.css';
+@import './styles/layout.css';
+@import './styles/home.css';
+@import './styles/catalog-auth.css';
+@import './styles/course.css';
+@import './styles/learning.css';
+@import './styles/studio.css';
+@import './styles/editor.css';
