@@ -14,12 +14,12 @@ Built with **React (Vite)**, **Node.js + Express**, **MongoDB (Mongoose)**, and 
 | **Course catalog** | Public catalog with search (title, description, category, educator), category chips, level and price filters, sorting and pagination. |
 | **Course pages** | Outcomes, description, curriculum with free-preview lessons, educator profile, preview player, sticky purchase card. |
 | **Enrollment** | Free courses enroll instantly. Paid courses use a clearly labeled **demo checkout** (see section 7). |
-| **Learning player** | Lesson sidebar, ImageKit Video Player for ImageKit-configured apps, "Mark as complete", remembered last lesson, progress bar, completion state. |
+| **Learning player** | Lesson sidebar, ImageKit Video Player for ImageKit-hosted videos, "Mark as complete", remembered last lesson, progress bar, completion state. |
 | **Student dashboard** | In-progress and completed courses, progress, next lesson, lessons finished, lesson time completed, recommended courses. |
 | **Educator studio** | Earnings, student and completion stats, 6-month earnings chart, recent enrollments, course management. |
 | **Course editor** | Draft/publish workflow, thumbnail upload, outcomes, lesson builder with reorder, preview toggle, duration, direct ImageKit video uploads, pricing, publishing checklist. |
 | **Analytics** | Per-course revenue, students, completion rate, average progress, 6-month chart, lesson-by-lesson completion, student progress table. |
-| **ImageKit** | Direct browser uploads with server-signed auth, image resizing/quality/format optimization via `@imagekit/react`, and ImageKit Video Player (`@imagekit/video-player`). |
+| **ImageKit** | Direct browser uploads with server-signed auth, image resizing/quality/format optimization via `@imagekit/react`, and ImageKit Video Player (`@imagekit/video-player`) for uploaded and ImageKit-hosted videos. |
 | **Demo data** | Optional seed with 3 educators, 10 students, 9 published courses, 1 draft and 30 enrollments across 6 months. |
 
 ---
@@ -81,7 +81,7 @@ Paste your values into the **`.env` file in the project root**. The server reads
 | `IMAGEKIT_PRIVATE_KEY` | For uploads | ImageKit private API key (`private_...`). Used only on the server to sign uploads. Never commit it. |
 | `IMAGEKIT_URL_ENDPOINT` | For uploads | ImageKit URL endpoint, e.g. `https://ik.imagekit.io/your_imagekit_id`. |
 
-The app still runs **without ImageKit keys** for local testing: the course editor shows a link field instead of upload buttons, and the player falls back to a normal HTML5 video element. Add the three ImageKit values and restart the server to turn on uploads and the ImageKit Video Player.
+The app still runs **without ImageKit keys** for local testing: the course editor shows a link field instead of upload buttons, and every lesson uses a normal HTML5 video element. Add the three ImageKit values and restart the server to turn on uploads and the ImageKit Video Player for videos hosted on your ImageKit endpoint. Lessons that use a video link from another host always play in the HTML5 player.
 
 `.env` is listed in `.gitignore`. Do not commit real keys.
 
