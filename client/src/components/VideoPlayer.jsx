@@ -18,6 +18,37 @@ function isFromImageKit(src, urlEndpoint) {
 }
 
 /**
+ * Returns the 11-character YouTube video ID for a YouTube link, or "".
+ * Handles youtube.com/watch?v=, youtu.be/, /embed/, /shorts/, /live/ and
+ * music.youtube.com. The link may have extra query values or a timestamp.
+ */
+export function getYouTubeId(src) {
+  if (!src) return "";
+  try {
+    const url = new URL(src.trim());
+    const host = url.hostname.replace(/^(www|m|music)\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      return cleanYouTubeId(url.pathname.split("/")[1]);
+    }
+    if (host === "youtube.com" || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") {
+        return cleanYouTubeId(url.searchParams.get("v"));
+      }
+      const match = url.pathname.match(/^\/(embed|shorts|live|v)\/([^/?#]+)/);
+      if (match) return cleanYouTubeId(match[2]);
+    }
+    return "";
+  } catch {
+    return "";
+  }
+}
+
+function cleanYouTubeId(value) {
+  if (!value) return "";
+  return /^[A-Za-z0-9_-]{11}$/.test(value) ? value : "";
+}
+
+/**
  * ImageKit Video Player mounted imperatively inside a container owned by React.
  * Video.js moves and removes nodes inside its own container, so letting it
  * manage that subtree avoids React unmount errors when lessons change.
@@ -86,8 +117,10 @@ function ImageKitPlayer({ source, ikOptions, label }) {
 /**
  * Plays a lesson.
  * ImageKit-hosted videos use the ImageKit Video Player (adaptive streaming,
- * seek thumbnails and the full Video.js control bar). Other links and local
- * setups without ImageKit keys use a normal HTML5 video element.
+ * seek thumbnails and the full Video.js control bar). YouTube links play in a
+ * YouTube embed frame, because the HTML5 video element cannot play them.
+ * Other links and local setups without ImageKit keys use a normal HTML5 video
+ * element.
  */
 export default function VideoPlayer({
   videoUrl,
@@ -98,6 +131,7 @@ export default function VideoPlayer({
   const { config } = useConfig();
   const imagekit = config?.imagekit;
   const fromImageKit = isFromImageKit(videoUrl, imagekit?.urlEndpoint);
+  const youTubeId = getYouTubeId(videoUrl);
 
   const ikOptions = useMemo(
     () => ({
@@ -124,6 +158,22 @@ export default function VideoPlayer({
     return (
       <div className="video-player video-player--empty">
         <p>This lesson has no video yet.</p>
+      </div>
+    );
+  }
+
+  if (youTubeId) {
+    return (
+      <div className="video-player video-player--embed">
+        <iframe
+          key={youTubeId}
+          className="video-player__embed"
+          src={`https://www.youtube.com/embed/${youTubeId}?rel=0&playsinline=1`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+        />
       </div>
     );
   }
