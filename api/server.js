@@ -1,47 +1,40 @@
+import compression from 'compression';
 import app from '../server/src/app.js';
 import { connectDB } from '../server/src/config/db.js';
 import { assertServerConfig, env } from '../server/src/config/env.js';
 
-const pending = { conn: null, ready: null };
+let connection = null;
+let connectionReady = null;
 
 export default async function handler(req, res) {
-  if (!pending.ready) {
-    pending.ready = (async () => {
+  if (!connectionReady) {
+    connectionReady = (async () => {
       try {
         await assertServerConfig();
-        pending.conn = await connectDB(env.mongoUri);
+        connection = await connectDB(env.mongoUri);
       } catch (error) {
         console.error('[Forma] Could not connect to MongoDB:', error.message);
-        pending.conn = null;
+        connection = null;
         throw error;
       }
     })();
   }
 
   try {
-    await pending.ready;
+    await connectionReady;
   } catch {
     return res.status(503).json({ message: 'Service unavailable: could not connect to the database.' });
   }
 
-  if (!pending.conn) {
+  if (!connection) {
     return res.status(503).json({ message: 'Service unavailable: could not connect to the database.' });
   }
 
-  // Make sure the app does not attempt to keep the connection open past the request.
-  const originalEnd = res.end;
-  res.end = function (...args) {
-    try {
-      originalEnd.apply(res, args);
-    } finally {
-      // Best-effort cleanup hint for Mongoose; Vercel manages the underlying pool.
-      if (req.httpVersionMajor >= 2) {
-        // Keep warm for HTTP/2 reuse.
-      }
-    }
-  };
-
-  return app(req, res);
+  try {
+    compression()(req, res, () => app(req, res));
+  } catch {
+    app(req, res);
+  }
 }
 
 export const config = {

@@ -3,6 +3,8 @@ import { User } from '../models/User.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
+// Keep the JWT verification path identical for production and Vercel.
+
 function readToken(req) {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Bearer ')) return null;

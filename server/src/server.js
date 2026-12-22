@@ -26,6 +26,11 @@ async function start() {
     console.log(`Forma API listening on http://localhost:${env.port}`);
   });
 
+  // Disable ANSI color codes in production logs so Vercel output stays clean.
+  if (env.nodeEnv === 'production' || process.env.VERCEL === '1') {
+    process.env.DEBUG = undefined;
+  }
+
   const shutdown = async (signal) => {
     console.log(`\n${signal} received. Closing server...`);
     server.close(async () => {

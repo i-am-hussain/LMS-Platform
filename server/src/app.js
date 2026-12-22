@@ -33,7 +33,7 @@ const clientDist = path.join(env.rootDir, 'client', 'dist');
 const indexFile = path.join(clientDist, 'index.html');
 if (fs.existsSync(indexFile)) {
   app.use(express.static(clientDist, { index: false }));
-  app.get('*', (req, res, next) => {
+  app.use((req, res, next) => {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(indexFile, (err) => {
       if (err) return next();
