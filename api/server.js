@@ -1,4 +1,3 @@
-import compression from 'compression';
 import app from '../server/src/app.js';
 import { connectDB } from '../server/src/config/db.js';
 import { assertServerConfig, env } from '../server/src/config/env.js';
@@ -23,18 +22,14 @@ export default async function handler(req, res) {
   try {
     await connectionReady;
   } catch {
-    return res.status(503).json({ message: 'Service unavailable: could not connect to the database.' });
+    return res.status(503).json({ message: 'Service unavailable. Could not connect to the database.' });
   }
 
   if (!connection) {
-    return res.status(503).json({ message: 'Service unavailable: could not connect to the database.' });
+    return res.status(503).json({ message: 'Service unavailable. Could not connect to the database.' });
   }
 
-  try {
-    compression()(req, res, () => app(req, res));
-  } catch {
-    app(req, res);
-  }
+  return app(req, res);
 }
 
 export const config = {
