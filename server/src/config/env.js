@@ -5,9 +5,18 @@ import dotenv from 'dotenv';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '../../..');
 
-// Load the shared root .env first. A server/.env file can override it.
-dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
-dotenv.config({ path: path.join(rootDir, 'server', '.env'), override: true, quiet: true });
+// Load project .env files when present. Vercel and Render set env vars directly,
+// so dotenv is best-effort only and never fails the server when files are missing.
+try {
+  dotenv.config({ path: path.join(rootDir, '.env'), quiet: true });
+} catch {
+  // ignore
+}
+try {
+  dotenv.config({ path: path.join(rootDir, 'server', '.env'), quiet: true });
+} catch {
+  // ignore
+}
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
