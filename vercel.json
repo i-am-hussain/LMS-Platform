@@ -1,14 +1,13 @@
 {
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "framework": "none",
+  "framework": "vite",
   "functions": {
     "api/server.js": {
       "memory": 512,
       "maxDuration": 30
     }
   },
-  "responseassin": true,
   "rewrites": [
     { "source": "/(.*)", "destination": "/api/server.js" }
   ],
