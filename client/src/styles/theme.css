@@ -98,6 +98,16 @@
   background: var(--lime);
 }
 
+/* Logo mark: lime square with a dark F so it stays sharp on dark panels. */
+:root[data-theme='dark'] .logo-mark,
+:root[data-theme='dark'] .logo--light .logo-mark {
+  color: var(--lime);
+}
+
+:root[data-theme='dark'] .logo-mark .logo-mark__f {
+  fill: #10201b;
+}
+
 /* Header, strips and chips */
 :root[data-theme='dark'] .site-header {
   border-bottom-color: var(--line);

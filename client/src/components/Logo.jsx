@@ -11,7 +11,7 @@ export function LogoMark({ size = 32 }) {
       className="logo-mark"
     >
       <rect width="64" height="64" rx="17" fill="currentColor" />
-      <path d="M19 18h28v9H30v7h14v9H30v11H19V18z" fill="#d8f36b" />
+      <path className="logo-mark__f" d="M19 18h28v9H30v7h14v9H30v11H19V18z" fill="#d8f36b" />
       <circle cx="47" cy="47" r="6" fill="#ff6b3d" />
     </svg>
   );
