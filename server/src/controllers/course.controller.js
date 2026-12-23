@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Course } from '../models/Course.js';
 import { Enrollment } from '../models/Enrollment.js';
 import { User } from '../models/User.js';
+import { Wishlist } from '../models/Wishlist.js';
 import { CATEGORIES, LEVELS } from '../config/constants.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
 import {
@@ -152,6 +153,7 @@ export const listCourses = asyncHandler(async (req, res) => {
     popular: { enrollmentCount: -1, createdAt: -1 },
     'price-low': { price: 1, createdAt: -1 },
     'price-high': { price: -1, createdAt: -1 },
+    rating: { ratingAverage: -1, ratingCount: -1, createdAt: -1 },
   };
   const sortBy = sortMap[String(sort)] || sortMap.newest;
 
@@ -185,8 +187,12 @@ export const getCourse = asyncHandler(async (req, res) => {
   if (!course) throw new ApiError(404, 'Course not found.');
 
   let enrollment = null;
+  let inWishlist = false;
   if (req.user) {
-    enrollment = await Enrollment.findOne({ student: req.user._id, course: course._id });
+    [enrollment, inWishlist] = await Promise.all([
+      Enrollment.findOne({ student: req.user._id, course: course._id }),
+      Wishlist.exists({ user: req.user._id, course: course._id }).then(Boolean),
+    ]);
   }
   const isOwner = Boolean(req.user && course.educator && String(course.educator._id) === String(req.user._id));
   const isEnrolled = Boolean(enrollment);
@@ -197,7 +203,7 @@ export const getCourse = asyncHandler(async (req, res) => {
   }
 
   res.json({
-    course: serializeCourseDetail(course, { isOwner, isEnrolled, enrollment }),
+    course: { ...serializeCourseDetail(course, { isOwner, isEnrolled, enrollment }), inWishlist },
   });
 });
 

@@ -7,6 +7,12 @@ import configRoutes from './routes/config.routes.js';
 import courseRoutes from './routes/course.routes.js';
 import enrollmentRoutes from './routes/enrollment.routes.js';
 import educatorRoutes from './routes/educator.routes.js';
+import reviewRoutes from './routes/review.routes.js';
+import discussionRoutes from './routes/discussion.routes.js';
+import quizRoutes from './routes/quiz.routes.js';
+import wishlistRoutes from './routes/wishlist.routes.js';
+import notesRoutes from './routes/notes.routes.js';
+import certificateRoutes from './routes/certificate.routes.js';
 import { env } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error.js';
 
@@ -25,6 +31,12 @@ app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/enrollments', enrollmentRoutes);
 app.use('/api/educator', educatorRoutes);
+app.use('/api/courses/:courseId/reviews', reviewRoutes);
+app.use('/api/courses/:courseId/discussions', discussionRoutes);
+app.use('/api/courses/:courseId/quiz', quizRoutes);
+app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/notes', notesRoutes);
+app.use('/api/certificates', certificateRoutes);
 
 app.use('/api', notFound);
 

@@ -38,6 +38,8 @@ export function serializeCourseSummary(course) {
     previewLessonCount: lessons.filter((lesson) => lesson.isPreview).length,
     totalDuration: courseDuration(obj),
     enrollmentCount: obj.enrollmentCount || 0,
+    ratingAverage: Number(obj.ratingAverage) || 0,
+    ratingCount: Number(obj.ratingCount) || 0,
     outcomes: obj.outcomes || [],
     educator: obj.educator && obj.educator.name ? serializeUser(obj.educator) : obj.educator || null,
     createdAt: obj.createdAt,

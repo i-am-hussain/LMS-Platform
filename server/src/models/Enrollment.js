@@ -58,6 +58,20 @@ const enrollmentSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    couponCode: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    certificateCode: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    certificateIssuedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
@@ -67,5 +81,9 @@ const enrollmentSchema = new mongoose.Schema(
 
 enrollmentSchema.index({ student: 1, course: 1 }, { unique: true });
 enrollmentSchema.index({ course: 1, enrolledAt: -1 });
+enrollmentSchema.index(
+  { certificateCode: 1 },
+  { unique: true, partialFilterExpression: { certificateCode: { $type: 'string' } } }
+);
 
 export const Enrollment = mongoose.model('Enrollment', enrollmentSchema);

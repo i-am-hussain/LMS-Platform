@@ -17,6 +17,7 @@ import EducatorDashboard from './pages/EducatorDashboard.jsx';
 import CourseEditor from './pages/CourseEditor.jsx';
 import CourseAnalytics from './pages/CourseAnalytics.jsx';
 import Account from './pages/Account.jsx';
+import Certificate from './pages/Certificate.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function BootScreen() {
@@ -78,6 +79,14 @@ function AppRoutes() {
               element={
                 <RequireAuth>
                   <Learn />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="certificate/:courseId"
+              element={
+                <RequireAuth>
+                  <Certificate />
                 </RequireAuth>
               }
             />

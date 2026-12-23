@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock3, PlayCircle } from 'lucide-react';
+import { Clock3, PlayCircle, Star } from 'lucide-react';
 import MediaImage from './MediaImage.jsx';
 import Avatar from './Avatar.jsx';
 import { formatDuration, formatPrice } from '../utils/format.js';

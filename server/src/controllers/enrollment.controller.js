@@ -1,7 +1,9 @@
 import mongoose from 'mongoose';
 import { Course } from '../models/Course.js';
 import { Enrollment } from '../models/Enrollment.js';
+import { Coupon } from '../models/Coupon.js';
 import { ApiError, asyncHandler } from '../utils/ApiError.js';
+import { ensureCertificate } from './certificate.controller.js';
 import {
   buildEnrollmentInfo,
   calculateProgress,
@@ -9,6 +11,36 @@ import {
 } from '../utils/serializers.js';
 
 const educatorFields = 'name role headline bio avatarUrl';
+
+async function validateCouponFor(course, rawCode) {
+  const code = String(rawCode ?? '').trim().toUpperCase();
+  if (!code) throw new ApiError(400, 'Enter a coupon code.');
+  const coupon = await Coupon.findOne({ course: course._id, code });
+  if (!coupon || !coupon.active) throw new ApiError(400, 'This coupon code is not valid.');
+  if (coupon.expiresAt && new Date(coupon.expiresAt).getTime() < Date.now()) {
+    throw new ApiError(400, 'This coupon code has expired.');
+  }
+  if (coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses) {
+    throw new ApiError(400, 'This coupon has reached its usage limit.');
+  }
+  return coupon;
+}
+
+/** POST /api/enrollments/coupon — check a coupon before checkout. */
+export const checkCoupon = asyncHandler(async (req, res) => {
+  const courseId = req.body.courseId;
+  if (!mongoose.isValidObjectId(courseId)) throw new ApiError(404, 'Course not found.');
+  const course = await Course.findById(courseId);
+  if (!course || course.status !== 'published') throw new ApiError(404, 'Course not found.');
+  const coupon = await validateCouponFor(course, req.body.code);
+  const price = Math.max(0, Math.round((Number(course.price) || 0) * 100) / 100);
+  const finalPrice = Math.round(price * (100 - coupon.percentOff)) / 100;
+  res.json({
+    coupon: { code: coupon.code, percentOff: coupon.percentOff },
+    price,
+    finalPrice,
+  });
+});
 
 /**
  * POST /api/enrollments
@@ -31,7 +63,17 @@ export const enroll = asyncHandler(async (req, res) => {
   const existing = await Enrollment.findOne({ student: req.user._id, course: course._id });
   if (existing) throw new ApiError(409, 'You are already enrolled in this course.');
 
-  const amountPaid = Math.max(0, Math.round((Number(course.price) || 0) * 100) / 100);
+  const basePrice = Math.max(0, Math.round((Number(course.price) || 0) * 100) / 100);
+  let amountPaid = basePrice;
+  let coupon = null;
+  const rawCode = String(req.body.couponCode ?? '').trim().toUpperCase();
+  if (rawCode) {
+    coupon = await validateCouponFor(course, rawCode);
+    amountPaid = Math.round(basePrice * (100 - coupon.percentOff)) / 100;
+  }
+  if (coupon && coupon.maxUses > 0 && coupon.usedCount >= coupon.maxUses) {
+    throw new ApiError(400, 'This coupon has reached its usage limit.');
+  }
 
   let enrollment;
   try {
@@ -40,6 +82,7 @@ export const enroll = asyncHandler(async (req, res) => {
       course: course._id,
       amountPaid,
       paymentMethod: amountPaid > 0 ? 'demo' : 'free',
+      couponCode: coupon ? coupon.code : '',
       lastLessonId: course.lessons[0]?._id || null,
     });
   } catch (error) {
@@ -48,6 +91,9 @@ export const enroll = asyncHandler(async (req, res) => {
   }
 
   await Course.updateOne({ _id: course._id }, { $inc: { enrollmentCount: 1 } });
+  if (coupon) {
+    await Coupon.updateOne({ _id: coupon._id }, { $inc: { usedCount: 1 } });
+  }
 
   res.status(201).json({
     message: amountPaid > 0 ? 'Demo payment recorded. You are enrolled.' : 'You are enrolled.',
@@ -119,5 +165,6 @@ export const updateProgress = asyncHandler(async (req, res) => {
   }
 
   await enrollment.save();
+  if (progress === 100) await ensureCertificate(enrollment);
   res.json({ enrollment: buildEnrollmentInfo(course, enrollment) });
 });
