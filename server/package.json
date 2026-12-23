@@ -10,6 +10,7 @@
     "seed": "node src/seed.js"
   },
   "dependencies": {
+    "@clerk/backend": "^3.41.0",
     "@imagekit/nodejs": "^7.15.0",
     "bcryptjs": "^3.0.3",
     "compression": "^1.8.2",

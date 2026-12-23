@@ -1,9 +1,7 @@
-import jwt from 'jsonwebtoken';
+import { verifyToken } from '@clerk/backend';
 import { User } from '../models/User.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
-
-// Keep the JWT verification path identical for production and Vercel.
 
 function readToken(req) {
   const header = req.headers.authorization || '';
@@ -12,33 +10,55 @@ function readToken(req) {
   return token || null;
 }
 
-async function userFromToken(token) {
+async function claimsFromToken(token) {
   if (!token) return null;
   try {
-    const payload = jwt.verify(token, env.jwtSecret);
-    const user = await User.findById(payload.sub);
-    return user || null;
+    return await verifyToken(token, { secretKey: env.clerkSecretKey });
   } catch {
     return null;
   }
 }
 
-/** Requires a valid login token. Sets req.user. */
-export async function protect(req, _res, next) {
+/**
+ * Verifies a Clerk session token and sets req.clerkId.
+ * The local User record is not required (used by the sign-up sync route).
+ */
+export async function verifyClerk(req, _res, next) {
   const token = readToken(req);
   if (!token) return next(new ApiError(401, 'Please log in to continue.'));
 
-  const user = await userFromToken(token);
-  if (!user) return next(new ApiError(401, 'Your session is not valid. Please log in again.'));
+  const claims = await claimsFromToken(token);
+  if (!claims || !claims.sub) {
+    return next(new ApiError(401, 'Your session is not valid. Please log in again.'));
+  }
 
-  req.user = user;
+  req.clerkId = claims.sub;
+  req.auth = claims;
   return next();
 }
 
-/** Reads a login token when present, but lets guests continue. */
+/** Requires a signed-in Clerk user with a local User record. Sets req.user. */
+export async function protect(req, _res, next) {
+  return verifyClerk(req, _res, async (err) => {
+    if (err) return next(err);
+    const user = await User.findOne({ clerkId: req.clerkId });
+    if (!user) {
+      return next(new ApiError(401, 'Your session is not valid. Please log in again.'));
+    }
+    req.user = user;
+    return next();
+  });
+}
+
+/** Reads a Clerk session token when present, but lets guests continue. */
 export async function optionalAuth(req, _res, next) {
+  req.user = null;
   const token = readToken(req);
-  req.user = token ? await userFromToken(token) : null;
+  const claims = await claimsFromToken(token);
+  if (claims && claims.sub) {
+    req.clerkId = claims.sub;
+    req.user = await User.findOne({ clerkId: claims.sub });
+  }
   return next();
 }
 

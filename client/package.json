@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@clerk/react": "^6.22.4",
     "@imagekit/react": "^5.0.3",
     "@imagekit/video-player": "1.0.0-beta.9",
     "lucide-react": "^1.94.0",

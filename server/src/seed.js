@@ -3,21 +3,18 @@
  *   npm run seed
  *
  * Creates 3 educators, 10 students, 10 courses (9 published + 1 draft) and
- * enrollments spread across the last six months. All demo accounts use the
- * password "Password123!".
+ * enrollments spread across the last six months. Demo users have no password:
+ * sign in through Clerk and the matching record is linked by email.
  *
  * Thumbnails come from Unsplash and lesson videos are public sample clips.
  * Your own uploads go through ImageKit.
  */
-import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { User } from './models/User.js';
 import { Course } from './models/Course.js';
 import { Enrollment } from './models/Enrollment.js';
-
-const DEMO_PASSWORD = 'Password123!';
 
 const VIDEOS = [
   'https://ik.imagekit.io/demo/sample-video.mp4',
@@ -339,13 +336,11 @@ async function seed() {
   await Course.deleteMany({ _id: { $in: demoCourseIds } });
   await User.deleteMany({ _id: { $in: demoUserIds } });
 
-  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
-
   const educators = await User.insertMany(
-    educatorsSeed.map((educator) => ({ ...educator, password: passwordHash, role: 'educator' }))
+    educatorsSeed.map((educator) => ({ ...educator, role: 'educator' }))
   );
   const students = await User.insertMany(
-    studentsSeed.map(([name, email]) => ({ name, email, password: passwordHash, role: 'student' }))
+    studentsSeed.map(([name, email]) => ({ name, email, role: 'student' }))
   );
 
   const educatorByEmail = new Map(educators.map((educator) => [educator.email, educator]));
@@ -410,11 +405,11 @@ async function seed() {
   console.log('\nDemo data ready.');
   console.log(`  Courses: ${courses.length} (${publishedCourses.length} published, ${courses.length - publishedCourses.length} draft)`);
   console.log(`  Enrollments: ${enrollmentsToCreate.length}`);
-  console.log('\nLog in with:');
-  console.log('  Educator  maya@forma.demo / Password123!');
-  console.log('  Educator  daniel@forma.demo / Password123!');
-  console.log('  Educator  priya@forma.demo / Password123!');
-  console.log('  Student   alex@forma.demo / Password123!\n');
+  console.log('\nDemo users (sign in with Clerk using the same email to link a record):');
+  console.log('  Educator  maya@forma.demo');
+  console.log('  Educator  daniel@forma.demo');
+  console.log('  Educator  priya@forma.demo');
+  console.log('  Student   alex@forma.demo\n');
 
   await mongoose.connection.close();
 }
