@@ -48,12 +48,22 @@ export const me = asyncHandler(async (req, res) => {
 });
 
 export const updateMe = asyncHandler(async (req, res) => {
-  const { name, headline, bio, avatarUrl } = req.body;
+  const { name, email, headline, bio, avatarUrl } = req.body;
 
   if (name !== undefined) {
     const trimmed = String(name).trim();
     if (trimmed.length < 2) throw new ApiError(400, 'Name must be at least 2 characters.');
+    if (trimmed.length > 80) throw new ApiError(400, 'Name cannot be longer than 80 characters.');
     req.user.name = trimmed;
+  }
+  if (email !== undefined) {
+    const next = String(email).trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(next)) throw new ApiError(400, 'Enter a valid email address.');
+    if (next !== req.user.email) {
+      const existing = await User.findOne({ email: next, _id: { $ne: req.user._id } });
+      if (existing) throw new ApiError(409, 'An account with this email already exists.');
+      req.user.email = next;
+    }
   }
   if (headline !== undefined) req.user.headline = String(headline).trim().slice(0, 100);
   if (bio !== undefined) req.user.bio = String(bio).trim().slice(0, 600);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Presentation, X } from 'lucide-react';
+import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Presentation, User, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -106,6 +106,9 @@ export default function Navbar() {
                   <Link to="/courses" className="nav__menu-item" role="menuitem">
                     <LayoutDashboard size={17} aria-hidden="true" /> Browse courses
                   </Link>
+                  <Link to="/account" className="nav__menu-item" role="menuitem">
+                    <User size={17} aria-hidden="true" /> My account
+                  </Link>
                   <button type="button" className="nav__menu-item nav__menu-item--danger" onClick={handleLogout} role="menuitem">
                     <LogOut size={17} aria-hidden="true" /> Log out
                   </button>
@@ -148,9 +151,12 @@ export default function Navbar() {
               </>
             )}
             {user && (
-              <button type="button" className="nav__mobile-link nav__mobile-link--button" onClick={handleLogout}>
-                Log out
-              </button>
+              <>
+                <NavLink to="/account" className="nav__mobile-link">My account</NavLink>
+                <button type="button" className="nav__mobile-link nav__mobile-link--button" onClick={handleLogout}>
+                  Log out
+                </button>
+              </>
             )}
           </div>
         </div>

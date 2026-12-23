@@ -50,6 +50,12 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  const updateProfile = useCallback(async (payload) => {
+    const data = await api('/auth/me', { method: 'PATCH', body: payload });
+    setUser(data.user);
+    return data.user;
+  }, []);
+
   const refreshUser = useCallback(async () => {
     try {
       const data = await api('/auth/me');
@@ -65,8 +71,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser }),
-    [user, loading, login, register, logout, refreshUser]
+    () => ({ user, loading, login, register, logout, refreshUser, updateProfile }),
+    [user, loading, login, register, logout, refreshUser, updateProfile]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

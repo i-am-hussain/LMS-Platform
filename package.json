@@ -2,6 +2,10 @@
   "name": "forma-lms",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
   "description": "Forma — a full-stack learning platform for online courses.",
   "workspaces": [
     "server",

@@ -16,6 +16,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import EducatorDashboard from './pages/EducatorDashboard.jsx';
 import CourseEditor from './pages/CourseEditor.jsx';
 import CourseAnalytics from './pages/CourseAnalytics.jsx';
+import Account from './pages/Account.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 function BootScreen() {
@@ -61,6 +62,14 @@ function AppRoutes() {
               element={
                 <RequireAuth>
                   <Dashboard />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="account"
+              element={
+                <RequireAuth>
+                  <Account />
                 </RequireAuth>
               }
             />
