@@ -40,14 +40,15 @@ export const env = {
 export const isProduction = env.nodeEnv === 'production' || process.env.VERCEL === '1';
 
 export function assertServerConfig() {
-  const missing = [];
-  if (!env.mongoUri) missing.push("MONGO_URI");
-  if (!env.clerkSecretKey) missing.push("CLERK_SECRET_KEY");
-  if (missing.length) {
+  if (!env.mongoUri) {
     throw new Error(
-      `Missing required environment variable${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}. Add them to the .env file in the project root.`,
+      "Missing required environment variable: MONGO_URI. Add it to the .env file in the project root.",
     );
   }
+}
+
+export function isClerkConfigured() {
+  return Boolean(env.clerkSecretKey);
 }
 
 export function isImageKitConfigured() {

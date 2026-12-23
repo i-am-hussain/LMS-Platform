@@ -4,7 +4,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
 } from "react";
 import { useAuth as useClerkAuth, useUser } from "@clerk/react";
@@ -12,6 +11,12 @@ import { api, setTokenGetter } from "../api/client.js";
 
 const AuthContext = createContext(null);
 const PENDING_ROLE_KEY = "forma_pending_role";
+const CLERK_LOAD_TIMEOUT_MS = 12000;
+const SYNC_ATTEMPTS = 4;
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export function AuthProvider({ children }) {
   const {
@@ -23,19 +28,24 @@ export function AuthProvider({ children }) {
   const { user: clerkUser } = useUser();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const syncedClerkId = useRef(null);
 
   useEffect(() => {
     setTokenGetter(() => getToken());
     return () => setTokenGetter(null);
   }, [getToken]);
 
+  // Do not leave the app on the boot screen if Clerk fails to load.
+  useEffect(() => {
+    if (clerkLoaded) return undefined;
+    const timer = setTimeout(() => setLoading(false), CLERK_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [clerkLoaded]);
+
   useEffect(() => {
     if (!clerkLoaded) return undefined;
     let active = true;
 
     if (!isSignedIn) {
-      syncedClerkId.current = null;
       setUser(null);
       setLoading(false);
       return undefined;
@@ -43,27 +53,48 @@ export function AuthProvider({ children }) {
 
     async function syncSession() {
       setLoading(true);
+      let pendingRole = null;
       try {
-        let pendingRole = null;
-        try {
-          pendingRole = sessionStorage.getItem(PENDING_ROLE_KEY);
-        } catch {
-          // Storage can be blocked in private browsers.
+        pendingRole = sessionStorage.getItem(PENDING_ROLE_KEY);
+      } catch {
+        // Storage can be blocked in private browsers.
+      }
+
+      try {
+        for (let attempt = 0; attempt < SYNC_ATTEMPTS; attempt += 1) {
+          try {
+            const data = await api("/auth/sync", {
+              method: "POST",
+              body: pendingRole ? { role: pendingRole } : {},
+            });
+            if (!active) return;
+            try {
+              sessionStorage.removeItem(PENDING_ROLE_KEY);
+            } catch {
+              // ignore
+            }
+            setUser(data.user);
+            return;
+          } catch (error) {
+            if (!active) return;
+            if (error.status === 401) {
+              setUser(null);
+              await signOut().catch(() => {});
+              return;
+            }
+            const retryable =
+              !error.status ||
+              error.status >= 500 ||
+              error.status === 408 ||
+              error.status === 429;
+            if (!retryable || attempt === SYNC_ATTEMPTS - 1) {
+              setUser(null);
+              return;
+            }
+            // The API may still be starting when the page loads. Try again.
+            await sleep(1000 * (attempt + 1));
+          }
         }
-        const data = await api("/auth/sync", {
-          method: "POST",
-          body: pendingRole ? { role: pendingRole } : {},
-        });
-        try {
-          sessionStorage.removeItem(PENDING_ROLE_KEY);
-        } catch {
-          // ignore
-        }
-        syncedClerkId.current = clerkUser?.id || null;
-        if (active) setUser(data.user);
-      } catch (error) {
-        if (active) setUser(null);
-        if (error.status === 401) await signOut().catch(() => {});
       } finally {
         if (active) setLoading(false);
       }

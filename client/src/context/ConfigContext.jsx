@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { api } from '../api/client.js';
 
 const ConfigContext = createContext(null);
+const CONFIG_TIMEOUT_MS = 20000;
 
 /** Public app settings from GET /api/config (ImageKit public keys, categories, currency). */
 export function ConfigProvider({ children }) {
@@ -12,12 +13,19 @@ export function ConfigProvider({ children }) {
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONFIG_TIMEOUT_MS);
     try {
-      const data = await api('/config');
+      const data = await api('/config', { signal: controller.signal });
       setConfig(data);
     } catch (err) {
-      setError(err.message || 'Could not load app settings.');
+      setError(
+        err.name === 'AbortError'
+          ? 'The server took too long to answer. Try again in a moment.'
+          : err.message || 'Could not load app settings.',
+      );
     } finally {
+      clearTimeout(timer);
       setLoading(false);
     }
   }, []);

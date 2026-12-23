@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Presentation, User, X } from 'lucide-react';
+import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Presentation, Sun, User, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { useToast } from '../context/ToastContext.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
+  const isDark = theme === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -74,6 +77,15 @@ export default function Navbar() {
         </nav>
 
         <div className="nav__actions">
+          <button
+            type="button"
+            className="icon-btn nav__theme"
+            onClick={toggleTheme}
+            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDark ? 'Light mode' : 'Dark mode'}
+          >
+            {isDark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
           {user ? (
             <div className="nav__user" ref={menuRef}>
               <button

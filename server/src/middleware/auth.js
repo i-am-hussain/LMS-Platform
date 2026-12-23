@@ -11,7 +11,7 @@ function readToken(req) {
 }
 
 async function claimsFromToken(token) {
-  if (!token) return null;
+  if (!token || !env.clerkSecretKey) return null;
   try {
     return await verifyToken(token, { secretKey: env.clerkSecretKey });
   } catch {
@@ -24,6 +24,9 @@ async function claimsFromToken(token) {
  * The local User record is not required (used by the sign-up sync route).
  */
 export async function verifyClerk(req, _res, next) {
+  if (!env.clerkSecretKey) {
+    return next(new ApiError(503, 'Sign-in is not configured on this server.'));
+  }
   const token = readToken(req);
   if (!token) return next(new ApiError(401, 'Please log in to continue.'));
 
