@@ -3,14 +3,19 @@ import { Link, Navigate, useParams, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
+  Award,
+  Bookmark,
   Check,
   CheckCircle2,
   Circle,
   Clock3,
   Info,
+  ListChecks,
   Lock,
   PartyPopper,
   PlayCircle,
+  RotateCcw,
+  Save,
 } from "lucide-react";
 import { api } from "../api/client.js";
 import { useAuth } from "../context/AuthContext.jsx";
@@ -29,6 +34,14 @@ export default function Learn() {
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [notes, setNotes] = useState([]);
+  const [bookmarks, setBookmarks] = useState([]);
+  const [noteText, setNoteText] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+  const [quizData, setQuizData] = useState(null);
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [quizResult, setQuizResult] = useState(null);
+  const [quizSaving, setQuizSaving] = useState(false);
   const playerTopRef = useRef(null);
   const requestedLessonId = searchParams.get("lesson");
 
@@ -117,6 +130,49 @@ export default function Learn() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, isEnrolled, courseId]);
 
+  const bookmarked = Boolean(
+    activeId && bookmarks.some((item) => item.lessonId === activeId),
+  );
+
+  // Notes and bookmarks for this course.
+  useEffect(() => {
+    if (!isEnrolled || !courseId) return undefined;
+    let active = true;
+    api(`/notes?courseId=${courseId}`)
+      .then((data) => {
+        if (!active) return;
+        setNotes(data.notes || []);
+        setBookmarks(data.bookmarks || []);
+      })
+      .catch(() => {
+        // Notes are optional for learning. Ignore load errors.
+      });
+    return () => {
+      active = false;
+    };
+  }, [isEnrolled, courseId]);
+
+  // Quiz for this course.
+  useEffect(() => {
+    if (!isEnrolled || !courseId) return undefined;
+    let active = true;
+    api(`/courses/${courseId}/quiz`)
+      .then((data) => {
+        if (active) setQuizData(data);
+      })
+      .catch(() => {
+        if (active) setQuizData(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isEnrolled, courseId]);
+
+  useEffect(() => {
+    const note = notes.find((item) => item.lessonId === activeId);
+    setNoteText(note?.body || "");
+  }, [activeId, notes]);
+
   if (loading) return <PageLoader label="Opening your lesson…" />;
 
   if (error) {
@@ -193,6 +249,84 @@ export default function Learn() {
       toast.error(err.message || "Could not save your progress.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveNote = async () => {
+    if (!isEnrolled || !activeId || noteSaving) return;
+    setNoteSaving(true);
+    try {
+      const data = await api("/notes", {
+        method: "PUT",
+        body: { courseId: course._id, lessonId: activeId, body: noteText },
+      });
+      setNotes((current) => {
+        const others = current.filter((item) => item.lessonId !== activeId);
+        return data.note ? [data.note, ...others] : others;
+      });
+      toast.success(data.note ? "Note saved." : "Note cleared.");
+    } catch (err) {
+      toast.error(err.message || "Could not save your note.");
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const toggleBookmark = async () => {
+    if (!isEnrolled || !activeId) return;
+    try {
+      const data = await api("/notes/bookmarks", {
+        method: "POST",
+        body: { courseId: course._id, lessonId: activeId },
+      });
+      setBookmarks((current) =>
+        data.bookmarked
+          ? [
+              ...current.filter((item) => item.lessonId !== activeId),
+              { lessonId: activeId },
+            ]
+          : current.filter((item) => item.lessonId !== activeId),
+      );
+      toast.success(
+        data.bookmarked ? "Lesson bookmarked." : "Bookmark removed.",
+      );
+    } catch (err) {
+      toast.error(err.message || "Could not update the bookmark.");
+    }
+  };
+
+  const submitQuiz = async () => {
+    const quiz = quizData?.quiz;
+    if (!quiz || quizSaving) return;
+    const answers = quiz.questions.map((_question, index) =>
+      Number.isInteger(quizAnswers[index]) ? quizAnswers[index] : -1,
+    );
+    setQuizSaving(true);
+    try {
+      const data = await api(`/courses/${course._id}/quiz/attempt`, {
+        method: "POST",
+        body: { answers },
+      });
+      setQuizResult({ ...data, answers });
+      setQuizData((current) => {
+        if (!current) return current;
+        const attempts = [data.attempt, ...(current.attempts || [])];
+        const best = attempts.reduce(
+          (top, attempt) =>
+            !top || attempt.percent > top.percent ? attempt : top,
+          null,
+        );
+        return { ...current, attempts, best };
+      });
+      toast.success(
+        data.attempt.passed
+          ? `Quiz passed with ${data.attempt.percent}%.`
+          : `You scored ${data.attempt.percent}%. Try again to pass.`,
+      );
+    } catch (err) {
+      toast.error(err.message || "Could not submit your quiz.");
+    } finally {
+      setQuizSaving(false);
     }
   };
 
@@ -273,6 +407,42 @@ export default function Learn() {
                 )}
               </div>
 
+              {isEnrolled && (
+                <div className="notes-panel">
+                  <div className="notes-panel__head">
+                    <h3>Notes for this lesson</h3>
+                    <button
+                      type="button"
+                      className={`btn btn--ghost btn--sm`}
+                      onClick={toggleBookmark}
+                      aria-pressed={bookmarked}
+                    >
+                      <Bookmark size={15} aria-hidden="true" fill={bookmarked ? "currentColor" : "none"} />
+                      {bookmarked ? "Bookmarked" : "Bookmark"}
+                    </button>
+                  </div>
+                  <textarea
+                    className="input"
+                    value={noteText}
+                    onChange={(event) => setNoteText(event.target.value)}
+                    placeholder="Write your notes for this lesson. Only you can see them."
+                    maxLength={5000}
+                    aria-label="Lesson notes"
+                  />
+                  <div className="extra-form__row">
+                    <button
+                      type="button"
+                      className="btn btn--dark btn--sm"
+                      onClick={saveNote}
+                      disabled={noteSaving}
+                    >
+                      <Save size={15} aria-hidden="true" /> {noteSaving ? "Saving…" : "Save note"}
+                    </button>
+                    <span className="hint">Notes are private to your account.</span>
+                  </div>
+                </div>
+              )}
+
               <div className="learn__nav">
                 {previousLesson ? (
                   <button
@@ -332,6 +502,107 @@ export default function Learn() {
                 </Link>
               )}
             </div>
+          )}
+
+          {isEnrolled && quizData?.quiz && (
+            <section className="quiz-card">
+              <div className="quiz-card__head">
+                <div>
+                  <span className="eyebrow">Knowledge check</span>
+                  <h2>{quizData.quiz.title}</h2>
+                  <p>
+                    {quizData.quiz.questions.length} questions · pass mark {quizData.quiz.passPercent}%
+                  </p>
+                </div>
+                {quizData.best && (
+                  <span className={`status-badge status-badge--${quizData.best.passed ? "published" : "draft"}`}>
+                    Best: {quizData.best.percent}% · {quizData.best.passed ? "Passed" : "Not passed"}
+                  </span>
+                )}
+              </div>
+
+              {quizResult ? (
+                <>
+                  <div className="quiz-result">
+                    <strong>
+                      {quizResult.attempt.score}/{quizResult.attempt.total} correct ({quizResult.attempt.percent}%)
+                    </strong>
+                    <span className={`status-badge status-badge--${quizResult.attempt.passed ? "published" : "draft"}`}>
+                      {quizResult.attempt.passed ? "Passed" : `Not passed — pass mark ${quizResult.passPercent}%`}
+                    </span>
+                  </div>
+                  {quizData.quiz.questions.map((question, index) => {
+                    const result = quizResult.review[index];
+                    const selected = quizResult.answers[index];
+                    return (
+                      <div className="quiz-question" key={question._id}>
+                        <p className="quiz-question__title">{index + 1}. {question.question}</p>
+                        <div className="quiz-options">
+                          {question.options.map((option, optionIndex) => (
+                            <div
+                              key={optionIndex}
+                              className={`quiz-option ${
+                                optionIndex === result.correctIndex
+                                  ? "is-correct"
+                                  : selected === optionIndex
+                                    ? "is-wrong"
+                                    : ""
+                              }`}
+                            >
+                              <span>{option}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => {
+                      setQuizResult(null);
+                      setQuizAnswers({});
+                    }}
+                  >
+                    <RotateCcw size={15} aria-hidden="true" /> Try again
+                  </button>
+                </>
+              ) : (
+                <>
+                  {quizData.quiz.questions.map((question, index) => (
+                    <div className="quiz-question" key={question._id}>
+                      <p className="quiz-question__title">{index + 1}. {question.question}</p>
+                      <div className="quiz-options">
+                        {question.options.map((option, optionIndex) => (
+                          <label key={optionIndex} className="quiz-option">
+                            <input
+                              type="radio"
+                              name={`quiz-${question._id}`}
+                              checked={quizAnswers[index] === optionIndex}
+                              onChange={() =>
+                                setQuizAnswers((current) => ({ ...current, [index]: optionIndex }))
+                              }
+                            />
+                            <span>{option}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    className="btn btn--dark btn--sm"
+                    onClick={submitQuiz}
+                    disabled={
+                      quizSaving ||
+                      quizData.quiz.questions.some((_question, index) => !Number.isInteger(quizAnswers[index]))
+                    }
+                  >
+                    <ListChecks size={16} aria-hidden="true" /> {quizSaving ? "Checking…" : "Submit answers"}
+                  </button>
+                </>
+              )}
+            </section>
           )}
         </div>
 
@@ -413,6 +684,9 @@ export default function Learn() {
                   <p>
                     Great work. You can revisit any lesson whenever you like.
                   </p>
+                  <Link to={`/certificate/${course._id}`} className="btn btn--dark btn--sm">
+                    <Award size={16} aria-hidden="true" /> View certificate
+                  </Link>
                 </div>
               </div>
             )}

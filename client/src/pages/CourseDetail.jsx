@@ -105,6 +105,14 @@ export default function CourseDetail() {
     };
   }, [id, reloadKey, user?._id]);
 
+  useEffect(() => {
+    const mine = reviewsInfo.reviews.find((item) => item.student?._id === user?._id);
+    if (mine) {
+      setReviewRating(mine.rating);
+      setReviewComment(mine.comment || '');
+    }
+  }, [reviewsInfo.reviews, user?._id]);
+
   if (loading) return <PageLoader label="Opening course…" />;
 
   if (error || !course) {
@@ -344,6 +352,12 @@ export default function CourseDetail() {
               <span className="inline-icon"><PlayCircle size={15} aria-hidden="true" /> {pluralize(course.lessonCount, 'lesson')}</span>
               <span className="inline-icon"><Clock3 size={15} aria-hidden="true" /> {formatDuration(course.totalDuration)}</span>
               <span className="inline-icon"><Users size={15} aria-hidden="true" /> {course.enrollmentCount > 0 ? pluralize(course.enrollmentCount, 'student') : 'New course'}</span>
+              {reviewsInfo.count > 0 && (
+                <span className="rating-inline">
+                  <Star size={15} aria-hidden="true" fill="currentColor" />
+                  <strong>{reviewsInfo.average.toFixed(1)}</strong> ({pluralize(reviewsInfo.count, 'review')})
+                </span>
+              )}
             </div>
 
             <div className="course-detail__hero">
@@ -440,6 +454,210 @@ export default function CourseDetail() {
                 </div>
               </section>
             )}
+
+            <section className="detail-section">
+              <div className="detail-section__head">
+                <h2>Student reviews</h2>
+                <span>
+                  {reviewsInfo.count > 0
+                    ? `${reviewsInfo.average.toFixed(1)} out of 5 · ${pluralize(reviewsInfo.count, 'review')}`
+                    : 'No reviews yet'}
+                </span>
+              </div>
+
+              {isEnrolled && (
+                <form className="extra-form extra-section" onSubmit={submitReview}>
+                  <div className="extra-form__row">
+                    <strong>{myReview ? 'Update your review' : 'Rate this course'}</strong>
+                    <StarRating value={reviewRating} onChange={setReviewRating} size={22} label="Your rating" />
+                  </div>
+                  <textarea
+                    className="input"
+                    rows={3}
+                    value={reviewComment}
+                    onChange={(event) => setReviewComment(event.target.value)}
+                    placeholder="What did you learn? Who would you recommend this course to?"
+                    maxLength={2000}
+                    aria-label="Your review"
+                  />
+                  <div className="extra-form__row">
+                    <button type="submit" className="btn btn--dark btn--sm" disabled={reviewSaving || reviewRating < 1}>
+                      {reviewSaving ? 'Saving…' : myReview ? 'Update review' : 'Post review'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {reviewsInfo.reviews.length === 0 ? (
+                <div className="mini-empty">
+                  <Star size={18} aria-hidden="true" />
+                  <p>No reviews yet. Students who finish lessons can share their experience here.</p>
+                </div>
+              ) : (
+                <div className="extra-list">
+                  {reviewsInfo.reviews.map((review) => (
+                    <article className="extra-card" key={review._id}>
+                      <div className="extra-card__head">
+                        <div className="extra-card__who">
+                          <Avatar name={review.student?.name || 'Learner'} src={review.student?.avatarUrl} size="sm" />
+                          <div>
+                            <strong>{review.student?.name || 'Forma learner'}</strong>
+                            <small>{formatDate(review.createdAt)}</small>
+                          </div>
+                        </div>
+                        <div className="extra-form__row">
+                          <StarRating value={review.rating} size={15} label={`${review.student?.name || 'Student'} rated this course`} />
+                          {review.canDelete && (
+                            <button
+                              type="button"
+                              className="icon-btn icon-btn--danger"
+                              onClick={() => deleteReview(review._id)}
+                              aria-label="Delete review"
+                            >
+                              <Trash2 size={15} aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {review.comment && <p className="extra-card__body">{review.comment}</p>}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="detail-section">
+              <div className="detail-section__head">
+                <h2>Questions and answers</h2>
+                <span>{pluralize(threads.length, 'question')}</span>
+              </div>
+
+              {isEnrolled || isOwner ? (
+                <form className="extra-form extra-section" onSubmit={askQuestion}>
+                  <textarea
+                    className="input"
+                    rows={3}
+                    value={questionText}
+                    onChange={(event) => setQuestionText(event.target.value)}
+                    placeholder="Ask the educator or other students about this course."
+                    maxLength={3000}
+                    aria-label="Your question"
+                  />
+                  <div className="extra-form__row">
+                    <button type="submit" className="btn btn--dark btn--sm" disabled={qaSaving || !questionText.trim()}>
+                      <Send size={15} aria-hidden="true" /> {qaSaving ? 'Posting…' : 'Post question'}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <div className="mini-empty">
+                  <MessageSquare size={18} aria-hidden="true" />
+                  <p>Enroll in this course to ask a question or reply to other learners.</p>
+                </div>
+              )}
+
+              {threads.length === 0 ? (
+                <div className="mini-empty">
+                  <MessageSquare size={18} aria-hidden="true" />
+                  <p>No questions yet. Be the first to ask.</p>
+                </div>
+              ) : (
+                <div className="extra-list">
+                  {threads.map((thread) => (
+                    <article className="extra-card" key={thread._id}>
+                      <div className="extra-card__head">
+                        <div className="extra-card__who">
+                          <Avatar name={thread.author?.name || 'Learner'} src={thread.author?.avatarUrl} size="sm" />
+                          <div>
+                            <strong>
+                              {thread.author?.name || 'Forma learner'}
+                              {thread.author?.role === 'educator' ? ' · Educator' : ''}
+                            </strong>
+                            <small>{formatDate(thread.createdAt, { withTime: true })}</small>
+                          </div>
+                        </div>
+                        {thread.canDelete && (
+                          <button
+                            type="button"
+                            className="icon-btn icon-btn--danger"
+                            onClick={() => deletePost(thread._id)}
+                            aria-label="Delete question"
+                          >
+                            <Trash2 size={15} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                      <p className="extra-card__body">{thread.body}</p>
+
+                      {(thread.replies?.length > 0 || replyTo === thread._id) && (
+                        <div className="qa-replies">
+                          {(thread.replies || []).map((reply) => (
+                            <div key={reply._id}>
+                              <div className="extra-card__head">
+                                <div className="extra-card__who">
+                                  <Avatar name={reply.author?.name || 'Learner'} src={reply.author?.avatarUrl} size="xs" />
+                                  <div>
+                                    <strong>
+                                      {reply.author?.name || 'Forma learner'}
+                                      {reply.author?.role === 'educator' ? ' · Educator' : ''}
+                                    </strong>
+                                    <small>{formatDate(reply.createdAt, { withTime: true })}</small>
+                                  </div>
+                                </div>
+                                {reply.canDelete && (
+                                  <button
+                                    type="button"
+                                    className="icon-btn icon-btn--danger"
+                                    onClick={() => deletePost(reply._id, thread._id)}
+                                    aria-label="Delete reply"
+                                  >
+                                    <Trash2 size={14} aria-hidden="true" />
+                                  </button>
+                                )}
+                              </div>
+                              <p className="extra-card__body">{reply.body}</p>
+                            </div>
+                          ))}
+                          {replyTo === thread._id && (
+                            <div className="qa-reply-form">
+                              <input
+                                className="input input--sm"
+                                value={replyText}
+                                onChange={(event) => setReplyText(event.target.value)}
+                                placeholder="Write a reply…"
+                                maxLength={3000}
+                                aria-label="Your reply"
+                              />
+                              <button
+                                type="button"
+                                className="btn btn--dark btn--sm"
+                                disabled={qaSaving || !replyText.trim()}
+                                onClick={() => submitReply(thread._id)}
+                              >
+                                {qaSaving ? 'Posting…' : 'Reply'}
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {(isEnrolled || isOwner) && replyTo !== thread._id && (
+                        <button
+                          type="button"
+                          className="link-btn"
+                          onClick={() => {
+                            setReplyTo(thread._id);
+                            setReplyText('');
+                          }}
+                        >
+                          Reply
+                        </button>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
           </div>
 
           <aside className="course-detail__aside">
@@ -482,6 +700,16 @@ export default function CourseDetail() {
                   <Link to="/dashboard" className="purchase-card__text-link">
                     Go to My learning <ArrowRight size={15} aria-hidden="true" />
                   </Link>
+                  <button
+                    type="button"
+                    className={`btn btn--ghost btn--block wishlist-toggle ${wishlisted ? 'is-saved' : ''}`}
+                    onClick={toggleWishlist}
+                    disabled={wishSaving}
+                    aria-pressed={wishlisted}
+                  >
+                    <Heart size={17} aria-hidden="true" fill={wishlisted ? 'currentColor' : 'none'} />
+                    {wishlisted ? 'Saved to wishlist' : 'Save to wishlist'}
+                  </button>
                 </>
               ) : (
                 <>
@@ -524,6 +752,17 @@ export default function CourseDetail() {
                   {course.updatedAt && (
                     <p className="purchase-card__updated">Last updated {formatDate(course.updatedAt)}</p>
                   )}
+
+                  <button
+                    type="button"
+                    className={`btn btn--ghost btn--block wishlist-toggle ${wishlisted ? 'is-saved' : ''}`}
+                    onClick={toggleWishlist}
+                    disabled={wishSaving}
+                    aria-pressed={wishlisted}
+                  >
+                    <Heart size={17} aria-hidden="true" fill={wishlisted ? 'currentColor' : 'none'} />
+                    {wishlisted ? 'Saved to wishlist' : 'Save to wishlist'}
+                  </button>
                 </>
               )}
             </div>
@@ -577,10 +816,62 @@ export default function CourseDetail() {
             </div>
           </div>
 
+          <div className="extra-form">
+            <label className="field-label" htmlFor="coupon-code">
+              <span className="inline-icon"><Ticket size={15} aria-hidden="true" /> Coupon code</span>
+              <span className="label-hint">Optional</span>
+            </label>
+            <div className="coupon-form">
+              <input
+                id="coupon-code"
+                className="input input--sm"
+                value={couponInput}
+                onChange={(event) => {
+                  setCouponInput(event.target.value);
+                  setCouponError('');
+                }}
+                placeholder="e.g. LEARN20"
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                className="btn btn--soft btn--sm"
+                onClick={applyCoupon}
+                disabled={couponChecking || !couponInput.trim()}
+              >
+                {couponChecking ? 'Checking…' : 'Apply'}
+              </button>
+            </div>
+            {couponError && (
+              <p className="form-alert" style={{ marginBottom: 0 }} role="alert">{couponError}</p>
+            )}
+            {coupon && (
+              <p className="hint">
+                Coupon <strong>{coupon.code}</strong> applied: {coupon.percentOff}% off.{' '}
+                <button
+                  type="button"
+                  className="link-btn"
+                  onClick={() => {
+                    setCoupon(null);
+                    setCouponInput('');
+                  }}
+                >
+                  Remove
+                </button>
+              </p>
+            )}
+          </div>
+
           <div className="checkout__rows">
             <div><span>Course price</span><span>{formatPrice(course.price)}</span></div>
+            {coupon && (
+              <div>
+                <span>Discount ({coupon.percentOff}%)</span>
+                <span>−{formatPrice(Math.max(0, course.price - finalPrice))}</span>
+              </div>
+            )}
             <div><span>Taxes</span><span>$0</span></div>
-            <div className="checkout__total"><span>Total due today</span><strong>{formatPrice(course.price)}</strong></div>
+            <div className="checkout__total"><span>Total due today</span><strong>{formatPrice(finalPrice)}</strong></div>
           </div>
 
           <div className="notice notice--info">
@@ -596,7 +887,7 @@ export default function CourseDetail() {
               Cancel
             </button>
             <button type="button" className="btn btn--dark btn--lg" onClick={enrollInCourse} disabled={enrolling}>
-              {enrolling ? 'Enrolling…' : `Pay ${formatPrice(course.price)} (demo)`}
+              {enrolling ? 'Enrolling…' : `Pay ${formatPrice(finalPrice)} (demo)`}
             </button>
           </div>
         </div>
