@@ -1,6 +1,42 @@
 /* ------------------------------------------------------------------
    LMS extras: ratings, wishlist, quizzes, notes, Q&A, coupons, certificates
    ------------------------------------------------------------------ */
+
+/* Consistent gaps between stacked blocks inside course detail sections. */
+.detail-section > .extra-form {
+  margin-bottom: 16px;
+}
+
+.detail-section > .mini-empty + .mini-empty,
+.detail-section > .extra-form + .mini-empty,
+.detail-section > .mini-empty + .extra-list,
+.detail-section > .mini-empty + .extra-form {
+  margin-top: 14px;
+}
+
+.extra-form > .hint,
+.extra-form > .form-alert {
+  margin: 0;
+}
+
+.complete-banner > div {
+  min-width: 0;
+}
+
+.complete-banner .btn {
+  margin-top: 10px;
+}
+
+.quiz-option input,
+.editor-option-row input[type="radio"] {
+  flex: none;
+  accent-color: #7a9a1f;
+}
+
+:root[data-theme="dark"] .quiz-option input,
+:root[data-theme="dark"] .editor-option-row input[type="radio"] {
+  accent-color: var(--lime);
+}
 .stars {
   display: inline-flex;
   align-items: center;
@@ -76,7 +112,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   margin-bottom: 6px;
 }
 
@@ -148,6 +185,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  margin-top: 28px;
   padding: 20px 22px;
   border: 1px solid var(--line);
   border-radius: 20px;
@@ -234,6 +272,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin-bottom: 22px;
   padding: 16px 18px;
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -323,12 +362,12 @@
   gap: 8px;
 }
 
-.editor-option-row input[type='text'] {
+.editor-option-row input[type="text"] {
   flex: 1;
   min-width: 0;
 }
 
-.editor-option-row input[type='radio'] {
+.editor-option-row input[type="radio"] {
   flex: none;
 }
 
@@ -474,6 +513,53 @@
   .certificate-sheet {
     padding: 38px 22px;
     border-width: 8px;
+  }
+
+  .extra-form {
+    padding: 14px;
+  }
+
+  .notes-panel,
+  .quiz-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .quiz-card {
+    margin-top: 22px;
+  }
+
+  .extra-card {
+    padding: 14px;
+  }
+
+  .extra-card__head .extra-form__row {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .qa-reply-form,
+  .coupon-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .qa-reply-form .btn,
+  .coupon-form .btn {
+    width: 100%;
+  }
+
+  .notes-panel__head {
+    flex-wrap: wrap;
+  }
+
+  .quiz-option {
+    align-items: flex-start;
+  }
+
+  .editor-question {
+    padding: 12px;
   }
 }
 
