@@ -8,11 +8,17 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Heart,
   Info,
   Layers,
   Lock,
+  MessageSquare,
   Pencil,
   PlayCircle,
+  Send,
+  Star,
+  Ticket,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { api } from '../api/client.js';
@@ -22,6 +28,7 @@ import Avatar from '../components/Avatar.jsx';
 import MediaImage from '../components/MediaImage.jsx';
 import Modal from '../components/Modal.jsx';
 import VideoPlayer from '../components/VideoPlayer.jsx';
+import StarRating from '../components/StarRating.jsx';
 import { PageLoader } from '../components/Spinner.jsx';
 import { formatDate, formatDuration, formatPrice, pluralize } from '../utils/format.js';
 
@@ -39,6 +46,21 @@ export default function CourseDetail() {
   const [previewLesson, setPreviewLesson] = useState(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
+  const [wishlisted, setWishlisted] = useState(false);
+  const [wishSaving, setWishSaving] = useState(false);
+  const [reviewsInfo, setReviewsInfo] = useState({ average: 0, count: 0, reviews: [] });
+  const [reviewRating, setReviewRating] = useState(0);
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [threads, setThreads] = useState([]);
+  const [questionText, setQuestionText] = useState('');
+  const [qaSaving, setQaSaving] = useState(false);
+  const [replyTo, setReplyTo] = useState(null);
+  const [replyText, setReplyText] = useState('');
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
+  const [couponChecking, setCouponChecking] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -46,7 +68,9 @@ export default function CourseDetail() {
     setError('');
     api(`/courses/${id}`)
       .then((data) => {
-        if (active) setCourse(data.course);
+        if (!active) return;
+        setCourse(data.course);
+        setWishlisted(Boolean(data.course.inWishlist));
       })
       .catch((err) => {
         if (active) {
@@ -61,6 +85,25 @@ export default function CourseDetail() {
       active = false;
     };
   }, [id, user?._id, reloadKey]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      api(`/courses/${id}/reviews`).catch(() => ({ average: 0, count: 0, reviews: [] })),
+      api(`/courses/${id}/discussions`).catch(() => ({ threads: [] })),
+    ]).then(([reviewData, discussionData]) => {
+      if (!active) return;
+      setReviewsInfo({
+        average: reviewData.average || 0,
+        count: reviewData.count || 0,
+        reviews: reviewData.reviews || [],
+      });
+      setThreads(discussionData.threads || []);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id, reloadKey, user?._id]);
 
   if (loading) return <PageLoader label="Opening course…" />;
 
@@ -88,17 +131,162 @@ export default function CourseDetail() {
   const continueLessonId = enrollment?.lastLessonId || course.lessons.find((lesson) => lesson.videoUrl)?._id;
   const continueTo = `/learn/${course._id}${continueLessonId ? `?lesson=${continueLessonId}` : ''}`;
 
+  const myReview = reviewsInfo.reviews.find((item) => item.student?._id === user?._id) || null;
+  const finalPrice = coupon ? coupon.finalPrice : course.price;
+
   const enrollInCourse = async () => {
     if (enrolling) return;
     setEnrolling(true);
     try {
-      await api('/enrollments', { method: 'POST', body: { courseId: course._id } });
+      await api('/enrollments', {
+        method: 'POST',
+        body: { courseId: course._id, ...(coupon ? { couponCode: coupon.code } : {}) },
+      });
       setCheckoutOpen(false);
       toast.success('You are enrolled. Let’s start learning!');
       navigate(`/learn/${course._id}`);
     } catch (err) {
       toast.error(err.message || 'Could not enroll in this course.');
       setEnrolling(false);
+    }
+  };
+
+  const toggleWishlist = async () => {
+    if (!user) {
+      navigate('/login', { state: { from: `/courses/${course._id}` } });
+      return;
+    }
+    if (wishSaving) return;
+    setWishSaving(true);
+    try {
+      const data = await api(`/wishlist/${course._id}`, { method: 'POST' });
+      setWishlisted(Boolean(data.inWishlist));
+      toast.success(data.message || (data.inWishlist ? 'Saved to your wishlist.' : 'Removed from your wishlist.'));
+    } catch (err) {
+      toast.error(err.message || 'Could not update your wishlist.');
+    } finally {
+      setWishSaving(false);
+    }
+  };
+
+  const applyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) return;
+    setCouponChecking(true);
+    setCouponError('');
+    try {
+      const data = await api('/enrollments/coupon', {
+        method: 'POST',
+        body: { courseId: course._id, code },
+      });
+      setCoupon({ ...data.coupon, finalPrice: data.finalPrice });
+      toast.success(`Coupon applied: ${data.coupon.percentOff}% off.`);
+    } catch (err) {
+      setCoupon(null);
+      setCouponError(err.message || 'This coupon code is not valid.');
+    } finally {
+      setCouponChecking(false);
+    }
+  };
+
+  const submitReview = async (event) => {
+    event.preventDefault();
+    if (reviewRating < 1) {
+      toast.info('Choose a star rating first.');
+      return;
+    }
+    setReviewSaving(true);
+    try {
+      const data = await api(`/courses/${course._id}/reviews`, {
+        method: 'POST',
+        body: { rating: reviewRating, comment: reviewComment },
+      });
+      setReviewsInfo((current) => ({
+        average: data.average,
+        count: data.ratingCount,
+        reviews: [data.review, ...current.reviews.filter((item) => item._id !== data.review._id)],
+      }));
+      setReviewRating(0);
+      setReviewComment('');
+      toast.success('Thanks for your review.');
+    } catch (err) {
+      toast.error(err.message || 'Could not save your review.');
+    } finally {
+      setReviewSaving(false);
+    }
+  };
+
+  const deleteReview = async (reviewId) => {
+    try {
+      const data = await api(`/courses/${course._id}/reviews/${reviewId}`, { method: 'DELETE' });
+      setReviewsInfo((current) => ({
+        average: data.average,
+        count: data.ratingCount,
+        reviews: current.reviews.filter((item) => item._id !== reviewId),
+      }));
+      toast.success('Review deleted.');
+    } catch (err) {
+      toast.error(err.message || 'Could not delete the review.');
+    }
+  };
+
+  const askQuestion = async (event) => {
+    event.preventDefault();
+    if (!questionText.trim()) return;
+    setQaSaving(true);
+    try {
+      const data = await api(`/courses/${course._id}/discussions`, {
+        method: 'POST',
+        body: { body: questionText },
+      });
+      setThreads((current) => [{ ...data.item, replies: [] }, ...current]);
+      setQuestionText('');
+      toast.success('Your question is posted.');
+    } catch (err) {
+      toast.error(err.message || 'Could not post your question.');
+    } finally {
+      setQaSaving(false);
+    }
+  };
+
+  const submitReply = async (threadId) => {
+    if (!replyText.trim()) return;
+    setQaSaving(true);
+    try {
+      const data = await api(`/courses/${course._id}/discussions`, {
+        method: 'POST',
+        body: { body: replyText, parentId: threadId },
+      });
+      setThreads((current) =>
+        current.map((thread) =>
+          thread._id === threadId ? { ...thread, replies: [...(thread.replies || []), data.item] } : thread
+        )
+      );
+      setReplyText('');
+      setReplyTo(null);
+    } catch (err) {
+      toast.error(err.message || 'Could not post your reply.');
+    } finally {
+      setQaSaving(false);
+    }
+  };
+
+  const deletePost = async (postId, threadId) => {
+    try {
+      await api(`/courses/${course._id}/discussions/${postId}`, { method: 'DELETE' });
+      if (threadId) {
+        setThreads((current) =>
+          current.map((thread) =>
+            thread._id === threadId
+              ? { ...thread, replies: (thread.replies || []).filter((reply) => reply._id !== postId) }
+              : thread
+          )
+        );
+      } else {
+        setThreads((current) => current.filter((thread) => thread._id !== postId));
+      }
+    } catch (err) {
+      toast.error(err.message || 'Could not delete the message.');
     }
   };
 

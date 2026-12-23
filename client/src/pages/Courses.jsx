@@ -255,6 +255,7 @@ export default function Courses() {
               <option value="popular">Most popular</option>
               <option value="price-low">Price: low to high</option>
               <option value="price-high">Price: high to low</option>
+              <option value="rating">Highest rated</option>
             </select>
           </div>
         </div>

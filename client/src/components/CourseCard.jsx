@@ -32,6 +32,15 @@ export default function CourseCard({ course }) {
             <Clock3 size={14} aria-hidden="true" />
             {formatDuration(course.totalDuration)}
           </span>
+          {Number(course.ratingCount) > 0 && (
+            <>
+              <span className="meta-dot" aria-hidden="true" />
+              <span className="inline-icon">
+                <Star size={14} aria-hidden="true" fill="currentColor" />
+                {Number(course.ratingAverage).toFixed(1)}
+              </span>
+            </>
+          )}
         </div>
         <h3 className="course-card__title">{course.title}</h3>
         {course.subtitle && <p className="course-card__subtitle">{course.subtitle}</p>}

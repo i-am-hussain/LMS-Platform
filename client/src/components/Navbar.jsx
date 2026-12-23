@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Presentation, Sun, User, X } from 'lucide-react';
+import { Bookmark, ChevronDown, GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Presentation, Sun, User, X } from 'lucide-react';
 import Logo from './Logo.jsx';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -117,6 +117,9 @@ export default function Navbar() {
                   )}
                   <Link to="/courses" className="nav__menu-item" role="menuitem">
                     <LayoutDashboard size={17} aria-hidden="true" /> Browse courses
+                  </Link>
+                  <Link to="/dashboard#wishlist" className="nav__menu-item" role="menuitem">
+                    <Bookmark size={17} aria-hidden="true" /> Wishlist
                   </Link>
                   <Link to="/account" className="nav__menu-item" role="menuitem">
                     <User size={17} aria-hidden="true" /> My account
