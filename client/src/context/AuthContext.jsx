@@ -11,11 +11,41 @@ import { api, setTokenGetter } from "../api/client.js";
 
 const AuthContext = createContext(null);
 const PENDING_ROLE_KEY = "forma_pending_role";
+const LAST_ACTIVE_KEY = "forma_last_active";
+const SESSION_IDLE_MS = 24 * 60 * 60 * 1000;
+const ACTIVITY_WRITE_MS = 30 * 1000;
+const IDLE_CHECK_MS = 60 * 1000;
 const CLERK_LOAD_TIMEOUT_MS = 12000;
 const SYNC_ATTEMPTS = 4;
+const ACTIVITY_EVENTS = ["pointerdown", "keydown", "mousemove", "scroll", "touchstart"];
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function readLastActive() {
+  try {
+    const value = Number(window.localStorage.getItem(LAST_ACTIVE_KEY));
+    return Number.isFinite(value) && value > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastActive(time = Date.now()) {
+  try {
+    window.localStorage.setItem(LAST_ACTIVE_KEY, String(time));
+  } catch {
+    // Storage can be blocked in private browsers.
+  }
+}
+
+function clearLastActive() {
+  try {
+    window.localStorage.removeItem(LAST_ACTIVE_KEY);
+  } catch {
+    // ignore
+  }
 }
 
 export function AuthProvider({ children }) {
@@ -73,6 +103,15 @@ export function AuthProvider({ children }) {
             } catch {
               // ignore
             }
+            // End the session if this device was idle for too long.
+            const lastActive = readLastActive();
+            if (lastActive && Date.now() - lastActive > SESSION_IDLE_MS) {
+              clearLastActive();
+              setUser(null);
+              await signOut().catch(() => {});
+              return;
+            }
+            writeLastActive();
             setUser(data.user);
             return;
           } catch (error) {
@@ -106,7 +145,50 @@ export function AuthProvider({ children }) {
     };
   }, [clerkLoaded, isSignedIn, clerkUser?.id, signOut]);
 
+  // Keep signed-in users on this device, and expire the session after idle time.
+  useEffect(() => {
+    if (!user) return undefined;
+    let lastWrite = Date.now();
+    writeLastActive(lastWrite);
+
+    const touch = () => {
+      const now = Date.now();
+      if (now - lastWrite < ACTIVITY_WRITE_MS) return;
+      lastWrite = now;
+      writeLastActive(now);
+    };
+
+    const expire = async () => {
+      clearLastActive();
+      setUser(null);
+      await signOut().catch(() => {});
+    };
+
+    const checkIdle = () => {
+      const lastActive = readLastActive() ?? lastWrite;
+      if (Date.now() - lastActive > SESSION_IDLE_MS) expire();
+    };
+
+    for (const event of ACTIVITY_EVENTS) {
+      window.addEventListener(event, touch, { passive: true });
+    }
+    const timer = window.setInterval(checkIdle, IDLE_CHECK_MS);
+    document.addEventListener("visibilitychange", checkIdle);
+    window.addEventListener("focus", checkIdle);
+    checkIdle();
+
+    return () => {
+      for (const event of ACTIVITY_EVENTS) {
+        window.removeEventListener(event, touch);
+      }
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", checkIdle);
+      window.removeEventListener("focus", checkIdle);
+    };
+  }, [user?.id, signOut]);
+
   const logout = useCallback(async () => {
+    clearLastActive();
     await signOut();
     setUser(null);
   }, [signOut]);
