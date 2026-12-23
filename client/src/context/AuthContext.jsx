@@ -1,78 +1,105 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { api, getToken, setToken } from '../api/client.js';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { useAuth as useClerkAuth, useUser } from "@clerk/react";
+import { api, setTokenGetter } from "../api/client.js";
 
 const AuthContext = createContext(null);
+const PENDING_ROLE_KEY = "forma_pending_role";
 
 export function AuthProvider({ children }) {
+  const {
+    isLoaded: clerkLoaded,
+    isSignedIn,
+    getToken,
+    signOut,
+  } = useClerkAuth();
+  const { user: clerkUser } = useUser();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const syncedClerkId = useRef(null);
 
   useEffect(() => {
+    setTokenGetter(() => getToken());
+    return () => setTokenGetter(null);
+  }, [getToken]);
+
+  useEffect(() => {
+    if (!clerkLoaded) return undefined;
     let active = true;
 
-    async function restoreSession() {
-      if (!getToken()) {
-        setLoading(false);
-        return;
-      }
+    if (!isSignedIn) {
+      syncedClerkId.current = null;
+      setUser(null);
+      setLoading(false);
+      return undefined;
+    }
+
+    async function syncSession() {
+      setLoading(true);
       try {
-        const data = await api('/auth/me');
+        let pendingRole = null;
+        try {
+          pendingRole = sessionStorage.getItem(PENDING_ROLE_KEY);
+        } catch {
+          // Storage can be blocked in private browsers.
+        }
+        const data = await api("/auth/sync", {
+          method: "POST",
+          body: pendingRole ? { role: pendingRole } : {},
+        });
+        try {
+          sessionStorage.removeItem(PENDING_ROLE_KEY);
+        } catch {
+          // ignore
+        }
+        syncedClerkId.current = clerkUser?.id || null;
         if (active) setUser(data.user);
       } catch (error) {
-        if (error.status === 401) setToken(null);
+        if (active) setUser(null);
+        if (error.status === 401) await signOut().catch(() => {});
       } finally {
         if (active) setLoading(false);
       }
     }
 
-    restoreSession();
+    syncSession();
     return () => {
       active = false;
     };
-  }, []);
+  }, [clerkLoaded, isSignedIn, clerkUser?.id, signOut]);
 
-  const login = useCallback(async (email, password) => {
-    const data = await api('/auth/login', { method: 'POST', body: { email, password } });
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  }, []);
-
-  const register = useCallback(async (payload) => {
-    const data = await api('/auth/register', { method: 'POST', body: payload });
-    setToken(data.token);
-    setUser(data.user);
-    return data.user;
-  }, []);
-
-  const logout = useCallback(() => {
-    setToken(null);
+  const logout = useCallback(async () => {
+    await signOut();
     setUser(null);
-  }, []);
+  }, [signOut]);
 
   const updateProfile = useCallback(async (payload) => {
-    const data = await api('/auth/me', { method: 'PATCH', body: payload });
+    const data = await api("/auth/me", { method: "PATCH", body: payload });
     setUser(data.user);
     return data.user;
   }, []);
 
   const refreshUser = useCallback(async () => {
     try {
-      const data = await api('/auth/me');
+      const data = await api("/auth/me");
       setUser(data.user);
       return data.user;
     } catch (error) {
-      if (error.status === 401) {
-        setToken(null);
-        setUser(null);
-      }
+      if (error.status === 401) setUser(null);
       return null;
     }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, refreshUser, updateProfile }),
-    [user, loading, login, register, logout, refreshUser, updateProfile]
+    () => ({ user, loading, logout, refreshUser, updateProfile }),
+    [user, loading, logout, refreshUser, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -80,6 +107,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) throw new Error('useAuth must be used inside AuthProvider');
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
   return context;
 }

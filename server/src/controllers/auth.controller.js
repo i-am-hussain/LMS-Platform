@@ -1,28 +1,36 @@
-import { clerkClient } from '@clerk/backend';
-import { User } from '../models/User.js';
-import { ApiError, asyncHandler } from '../utils/ApiError.js';
-import { serializeUser } from '../utils/serializers.js';
+import { createClerkClient } from "@clerk/backend";
+import { User } from "../models/User.js";
+import { env } from "../config/env.js";
+import { ApiError, asyncHandler } from "../utils/ApiError.js";
+import { serializeUser } from "../utils/serializers.js";
+
+function clerk() {
+  return createClerkClient({ secretKey: env.clerkSecretKey });
+}
 
 /**
  * Creates or updates the local User for the signed-in Clerk user.
  * A role can be chosen once, when the local record is first created.
  */
 export const sync = asyncHandler(async (req, res) => {
-  const requestedRole = req.body?.role === 'educator' ? 'educator' : 'student';
+  const requestedRole = req.body?.role === "educator" ? "educator" : "student";
 
-  const clerkUser = await clerkClient.users.getUser(req.clerkId);
+  const clerkUser = await clerk().users.getUser(req.clerkId);
   const email = (
     clerkUser.primaryEmailAddress?.emailAddress ||
     clerkUser.emailAddresses?.[0]?.emailAddress ||
-    ''
+    ""
   )
     .trim()
     .toLowerCase();
   const name =
-    [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ').trim() ||
+    [clerkUser.firstName, clerkUser.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim() ||
     clerkUser.username ||
-    (email ? email.split('@')[0] : 'Forma user');
-  const avatarUrl = clerkUser.imageUrl || '';
+    (email ? email.split("@")[0] : "Forma user");
+  const avatarUrl = clerkUser.imageUrl || "";
 
   let user = await User.findOne({ clerkId: req.clerkId });
 
@@ -58,15 +66,22 @@ export const updateMe = asyncHandler(async (req, res) => {
 
   if (name !== undefined) {
     const trimmed = String(name).trim();
-    if (trimmed.length < 2) throw new ApiError(400, 'Name must be at least 2 characters.');
-    if (trimmed.length > 80) throw new ApiError(400, 'Name cannot be longer than 80 characters.');
+    if (trimmed.length < 2)
+      throw new ApiError(400, "Name must be at least 2 characters.");
+    if (trimmed.length > 80)
+      throw new ApiError(400, "Name cannot be longer than 80 characters.");
     req.user.name = trimmed;
   }
-  if (headline !== undefined) req.user.headline = String(headline).trim().slice(0, 100);
+  if (headline !== undefined)
+    req.user.headline = String(headline).trim().slice(0, 100);
   if (bio !== undefined) req.user.bio = String(bio).trim().slice(0, 600);
   if (avatarUrl !== undefined) {
     const url = String(avatarUrl).trim();
-    if (url && !/^https?:\/\//i.test(url)) throw new ApiError(400, 'Avatar URL must start with http:// or https://.');
+    if (url && !/^https?:\/\//i.test(url))
+      throw new ApiError(
+        400,
+        "Avatar URL must start with http:// or https://.",
+      );
     req.user.avatarUrl = url;
   }
 

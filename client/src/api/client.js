@@ -1,28 +1,25 @@
-const TOKEN_KEY = 'forma_token';
+let tokenGetter = null;
 
-export function getToken() {
+/** Clerk sets this so the API wrapper can read the current session token. */
+export function setTokenGetter(getter) {
+  tokenGetter = getter;
+}
+
+async function readToken() {
+  if (!tokenGetter) return null;
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    return await tokenGetter();
   } catch {
     return null;
   }
 }
 
-export function setToken(token) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    // Storage can be blocked in private browsers. The app still works for this tab.
-  }
-}
-
 /**
  * Small fetch wrapper for the Forma API.
- * Adds the JSON content type and the login token when one exists.
+ * Adds the JSON content type and the Clerk session token when one exists.
  */
 export async function api(path, { method = 'GET', body, signal, headers = {} } = {}) {
-  const token = getToken();
+  const token = await readToken();
   const options = {
     method,
     signal,

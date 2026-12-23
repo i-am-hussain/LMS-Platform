@@ -31,7 +31,9 @@ export default function Account() {
     setSaved(next);
   }, [user?._id]);
 
-  const dirty = Object.keys(form).some((key) => form[key] !== saved[key]);
+  const dirty = ["name", "headline", "bio", "avatarUrl"].some(
+    (key) => form[key] !== saved[key],
+  );
   const heading = user?.role === "educator" ? "Educator studio" : "My learning";
   const homePath = user?.role === "educator" ? "/educator" : "/dashboard";
 
@@ -72,7 +74,6 @@ export default function Account() {
 
     const next = {
       name: form.name.trim(),
-      email: form.email.trim().toLowerCase(),
       headline: form.headline.trim(),
       bio: form.bio.trim(),
       avatarUrl: form.avatarUrl.trim(),
@@ -84,10 +85,6 @@ export default function Account() {
     }
     if (next.name.length > 80) {
       setError("Name cannot be longer than 80 characters.");
-      return;
-    }
-    if (!/^\S+@\S+\.\S+$/.test(next.email)) {
-      setError("Enter a valid email address.");
       return;
     }
     if (next.avatarUrl && !/^https?:\/\//i.test(next.avatarUrl)) {
@@ -200,11 +197,11 @@ export default function Account() {
                     id="account-email"
                     type="email"
                     value={form.email}
-                    onChange={updateField("email")}
+                    readOnly
                     placeholder="you@example.com"
                     autoComplete="email"
-                    required
                   />
+                  <p className="hint">Your email is managed by Clerk. Change it from your Clerk account.</p>
                 </div>
               </div>
 
