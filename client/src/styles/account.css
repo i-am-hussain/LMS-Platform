@@ -90,6 +90,10 @@
   margin-bottom: 0;
 }
 
+.account-avatar-upload {
+  margin-bottom: 10px;
+}
+
 .account-form__actions {
   display: flex;
   justify-content: flex-end;
