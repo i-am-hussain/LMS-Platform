@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  Award,
   BookOpen,
+  Bookmark,
   CheckCircle2,
   Clock3,
   ListChecks,
