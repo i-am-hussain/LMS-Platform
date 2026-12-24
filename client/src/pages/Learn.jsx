@@ -43,6 +43,7 @@ export default function Learn() {
   const [quizResult, setQuizResult] = useState(null);
   const [quizSaving, setQuizSaving] = useState(false);
   const playerTopRef = useRef(null);
+  const playerRef = useRef(null);
   const requestedLessonId = searchParams.get("lesson");
 
   useEffect(() => {
@@ -214,7 +215,7 @@ export default function Learn() {
     if (window.innerWidth < 1024) {
       window.setTimeout(
         () =>
-          playerTopRef.current?.scrollIntoView({
+          (playerRef.current || playerTopRef.current)?.scrollIntoView({
             behavior: "smooth",
             block: "start",
           }),
@@ -363,7 +364,7 @@ export default function Learn() {
 
           {activeLesson ? (
             <>
-              <div className="learn__player">
+              <div className="learn__player" ref={playerRef}>
                 <VideoPlayer
                   videoUrl={activeLesson.videoUrl}
                   title={activeLesson.title || `Lesson ${activeOrder + 1}`}

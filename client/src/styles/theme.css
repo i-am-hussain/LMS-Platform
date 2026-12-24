@@ -114,6 +114,12 @@
   background: rgba(11, 20, 17, 0.9);
 }
 
+@media (max-width: 960px) {
+  :root[data-theme='dark'] .site-header {
+    background: rgba(11, 20, 17, 0.98);
+  }
+}
+
 :root[data-theme='dark'] .nav__link:hover {
   background: rgba(232, 244, 236, 0.08);
 }
