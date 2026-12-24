@@ -27,9 +27,14 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 1.04fr 0.96fr;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
   gap: 52px;
   align-items: center;
+}
+
+.hero__copy,
+.hero-art {
+  min-width: 0;
 }
 
 .hero__copy h1 {
@@ -61,13 +66,16 @@
   color: var(--muted);
   font-size: 1.08rem;
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 .hero__search {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   max-width: 600px;
+  min-width: 0;
   margin-bottom: 18px;
   padding: 8px 8px 8px 18px;
   border: 1px solid var(--line);
@@ -88,7 +96,8 @@
 }
 
 .hero__search input {
-  flex: 1;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   padding: 10px 0;
   border: none;
@@ -910,7 +919,7 @@
   }
 
   .hero__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 26px;
   }
 
@@ -920,6 +929,10 @@
     width: 100%;
     margin: 4px auto 0;
     padding: 24px 30px 30px;
+  }
+
+  .teach-banner {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-art__disc {
@@ -967,7 +980,6 @@
   }
 
   .teach-banner {
-    grid-template-columns: 1fr;
     gap: 30px;
   }
 
@@ -1005,8 +1017,25 @@
 }
 
 @media (max-width: 600px) {
+  .hero {
+    padding: 28px 0 46px;
+  }
+
+  .hero__copy h1 {
+    margin-bottom: 16px;
+    font-size: clamp(2.15rem, 10.5vw, 3.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .hero__lead {
+    margin-bottom: 22px;
+    font-size: 1rem;
+    line-height: 1.65;
+  }
+
   .hero__search {
-    padding-left: 14px;
+    padding: 8px 8px 8px 14px;
   }
 
   .hero__search .btn {
@@ -1014,39 +1043,63 @@
     font-size: 0.86rem;
   }
 
+  .hero__chips {
+    margin-bottom: 22px;
+  }
+
   .hero-art {
-    padding: 18px 8px 26px;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 34px 0 42px;
   }
 
   .hero-art__disc {
-    top: 30px;
-    width: 78%;
+    top: 14px;
+    right: 4%;
+    width: 84%;
     height: auto;
     aspect-ratio: 1;
   }
 
   .hero-art__doodle {
-    top: 0;
-    right: 0;
+    top: 2px;
+    right: 2px;
+  }
+
+  .hero-art__doodle svg {
+    width: 22px;
+    height: 22px;
   }
 
   .hero-preview {
-    width: 86%;
+    width: 100%;
+    padding: 10px;
+    border-radius: 22px;
+    transform: none;
+  }
+
+  .hero-preview__body {
+    padding: 12px 6px 4px;
+  }
+
+  .hero-preview__body h3 {
+    margin-bottom: 10px;
+    font-size: 1.2rem;
   }
 
   .hero-float {
     padding: 8px 10px;
-    max-width: 172px;
+    max-width: min(172px, 58%);
   }
 
   .hero-float--top {
-    top: 8px;
+    top: 0;
     left: 0;
   }
 
   .hero-float--bottom {
     right: 0;
-    bottom: 8px;
+    bottom: 0;
   }
 
   .hero-float__icon {
@@ -1061,6 +1114,28 @@
 
   .hero-float div > span {
     display: none;
+  }
+
+  .teach-banner {
+    padding: 28px 20px;
+    border-radius: 26px;
+  }
+
+  .teach-banner__copy h2 {
+    font-size: clamp(1.8rem, 8.6vw, 2.6rem);
+  }
+
+  .teach-banner__copy h2 br {
+    display: none;
+  }
+
+  .studio-mock {
+    transform: none;
+  }
+
+  .studio-float {
+    right: 0;
+    bottom: -8px;
   }
 
   .value-strip__grid {
@@ -1085,12 +1160,90 @@
     grid-template-columns: 1fr;
   }
 
-  .teach-banner {
-    border-radius: 26px;
+}
+
+@media (max-width: 400px) {
+  .hero__search {
+    gap: 6px;
+    padding: 7px 7px 7px 12px;
   }
 
-  .studio-float {
-    right: 0;
-    bottom: -8px;
+  .hero__search > svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .hero__search input {
+    font-size: 0.9rem;
+  }
+
+  .hero__search .btn {
+    padding: 10px 12px;
+    font-size: 0.8rem;
+  }
+
+  .hero__chips {
+    gap: 6px;
+  }
+
+  .hero__chips a {
+    padding: 4px 10px;
+    font-size: 0.78rem;
+  }
+
+  .hero-float {
+    gap: 7px;
+    max-width: 148px;
+    padding: 7px 9px;
+  }
+
+  .hero-float__icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .hero-float strong {
+    font-size: 0.68rem;
+  }
+
+  .hero-preview__body h3 {
+    font-size: 1.08rem;
+  }
+
+  .hero-preview__tutor {
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+  }
+
+  .section-head h2 {
+    font-size: clamp(1.7rem, 8.2vw, 2.3rem);
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .value-item {
+    gap: 11px;
+  }
+
+  .value-item p {
+    font-size: 0.8rem;
+  }
+
+  .step-card {
+    padding: 22px 18px;
+  }
+
+  .teach-banner {
+    padding: 24px 16px;
+  }
+
+  .teach-banner__actions .btn {
+    width: 100%;
+  }
+
+  .studio-mock {
+    padding: 18px;
   }
 }

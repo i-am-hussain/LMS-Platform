@@ -510,6 +510,10 @@
 }
 
 @media (max-width: 960px) {
+  .site-header {
+    background: rgba(245, 241, 230, 0.97);
+  }
+
   .nav__links {
     display: none;
   }
@@ -526,8 +530,32 @@
 
 @media (max-width: 640px) {
   .nav {
-    height: 66px;
-    gap: 12px;
+    height: 62px;
+    gap: 8px;
+  }
+
+  .logo {
+    gap: 8px;
+  }
+
+  .logo__word {
+    font-size: 1.35rem;
+  }
+
+  .nav__actions {
+    gap: 6px;
+  }
+
+  .nav__actions .btn--sm {
+    padding: 9px 13px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .nav__theme,
+  .nav__toggle {
+    width: 38px;
+    height: 38px;
   }
 
   .nav__name {
@@ -591,5 +619,43 @@
   .toast-stack {
     right: 16px;
     bottom: 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav {
+    gap: 6px;
+  }
+
+  .logo {
+    gap: 6px;
+  }
+
+  .logo svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .logo__word {
+    font-size: 1.18rem;
+  }
+
+  .nav__actions {
+    gap: 4px;
+  }
+
+  .nav__actions .btn--sm {
+    padding: 7px 9px;
+    font-size: 0.74rem;
+  }
+
+  .nav__theme,
+  .nav__toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nav__mobile-inner {
+    padding-block: 6px 14px;
   }
 }

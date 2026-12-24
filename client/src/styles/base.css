@@ -49,6 +49,7 @@ html {
 body {
   margin: 0;
   min-width: 320px;
+  overflow-x: clip;
   background: var(--paper);
   color: var(--text);
   font-family: var(--font-body);
@@ -86,6 +87,10 @@ img,
 svg,
 video {
   max-width: 100%;
+}
+
+img {
+  height: auto;
 }
 
 button,
@@ -892,7 +897,7 @@ button {
 
 @media (max-width: 640px) {
   .container {
-    width: calc(100% - 32px);
+    width: calc(100% - 28px);
   }
 
   .form-row {

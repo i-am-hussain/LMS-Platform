@@ -530,6 +530,7 @@
 }
 
 .preview-modal .video-player {
+  width: 100%;
   border-radius: 16px;
 }
 
@@ -642,8 +643,12 @@
 
 @media (max-width: 1000px) {
   .course-detail__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
+  }
+
+  .course-detail__aside {
+    min-width: 0;
   }
 
   .purchase-card {
@@ -658,7 +663,7 @@
 
 @media (max-width: 700px) {
   .outcomes {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 20px;
   }
 

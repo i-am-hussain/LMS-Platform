@@ -63,6 +63,10 @@
   align-items: start;
 }
 
+.learn__side {
+  min-width: 0;
+}
+
 .learn__main {
   min-width: 0;
 }
@@ -97,11 +101,21 @@
 }
 
 .learn__player {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
   margin-bottom: 20px;
   overflow: hidden;
   border-radius: 22px;
   background: #0b1411;
   box-shadow: var(--shadow-md);
+  scroll-margin-top: 82px;
+}
+
+.learn__player > .video-player {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
 }
 
 .learn__info {
@@ -593,7 +607,7 @@
 
 @media (max-width: 1023px) {
   .learn__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
 
@@ -602,7 +616,7 @@
   }
 
   .lesson-list {
-    max-height: 380px;
+    max-height: 340px;
   }
 }
 
@@ -625,12 +639,37 @@
   }
 
   .learn__player {
+    margin-bottom: 16px;
     border-radius: 16px;
+    scroll-margin-top: 74px;
   }
 
   .learn__info {
     flex-direction: column;
     gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .learn__info h1 {
+    font-size: clamp(1.35rem, 6vw, 1.8rem);
+  }
+
+  .learn__info p {
+    font-size: 0.92rem;
+    line-height: 1.6;
+  }
+
+  .learn__nav {
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .learn-side {
+    gap: 14px;
+  }
+
+  .lesson-list {
+    max-height: 300px;
   }
 
   .learn__info .btn--complete {
