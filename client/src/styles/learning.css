@@ -597,7 +597,7 @@
 
 @media (max-width: 1100px) {
   .continue-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .continue-grid .continue-card {
@@ -623,7 +623,7 @@
 @media (max-width: 760px) {
   .continue-card,
   .continue-grid .continue-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .continue-card__media,

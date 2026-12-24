@@ -507,7 +507,7 @@
 
 @media (max-width: 760px) {
   .dash-columns {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .certificate-sheet {
