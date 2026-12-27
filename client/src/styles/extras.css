@@ -420,7 +420,7 @@
 
 .certificate-stage {
   width: 100%;
-  max-width: 1020px;
+  max-width: 960px;
   margin: 0 auto;
   container-type: inline-size;
 }
@@ -591,6 +591,31 @@
     padding: 28px 0 56px;
   }
 
+  .extra-form {
+    padding: 14px;
+  }
+
+  .notes-panel,
+  .quiz-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .quiz-card {
+    margin-top: 22px;
+  }
+
+  .extra-card {
+    padding: 14px;
+  }
+
+  .extra-card__head .extra-form__row {
+    width: 100%;
+  }
+}
+
+/* Compact certificate layout follows the sheet width, so print keeps the landscape design. */
+@container (max-width: 680px) {
   .certificate-sheet {
     aspect-ratio: auto;
     border-radius: 14px;
@@ -673,28 +698,6 @@
     margin-top: 2px;
     font-size: 0.9rem;
   }
-
-  .extra-form {
-    padding: 14px;
-  }
-
-  .notes-panel,
-  .quiz-card {
-    padding: 16px;
-    border-radius: 18px;
-  }
-
-  .quiz-card {
-    margin-top: 22px;
-  }
-
-  .extra-card {
-    padding: 14px;
-  }
-
-  .extra-card__head .extra-form__row {
-    width: 100%;
-  }
 }
 
 @media (max-width: 560px) {
@@ -724,7 +727,7 @@
 
 @page {
   size: A4 landscape;
-  margin: 8mm;
+  margin: 0;
 }
 
 @media print {
@@ -740,19 +743,24 @@
   }
 
   .certificate-page .container {
-    width: 100%;
+    width: 297mm;
     max-width: none;
     padding: 0;
+    margin: 0;
   }
 
   .certificate-stage {
+    width: 297mm;
     max-width: none;
   }
 
   .certificate-sheet {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
+    width: 297mm;
+    height: 210mm;
+    aspect-ratio: 297 / 210;
     border-radius: 0;
     box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
