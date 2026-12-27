@@ -405,7 +405,7 @@
   font-size: 0.76rem;
 }
 
-/* Certificate page */
+/* Certificate page: landscape sheet that matches the Forma certificate design. */
 .certificate-page {
   min-height: 100vh;
   padding: 40px 0 80px;
@@ -418,91 +418,168 @@
   margin-bottom: 20px;
 }
 
+.certificate-stage {
+  width: 100%;
+  max-width: 1020px;
+  margin: 0 auto;
+  container-type: inline-size;
+}
+
 .certificate-sheet {
   position: relative;
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 56px 48px;
-  border: 14px solid var(--ink);
-  outline: 2px solid var(--lime);
-  outline-offset: -30px;
-  border-radius: 10px;
-  background: #fffdf8;
+  overflow: hidden;
+  aspect-ratio: 297 / 210;
+  border-radius: 16px;
+  background: #f3efe3;
   color: #10201b;
-  text-align: center;
   box-shadow: var(--shadow-md);
 }
 
-.certificate-sheet__eyebrow {
-  display: block;
-  margin-bottom: 10px;
-  color: #5e6c65;
-  font-size: 0.76rem;
+.certificate-sheet__orb {
+  position: absolute;
+  top: -2cqw;
+  right: -6cqw;
+  width: 44cqw;
+  height: 44cqw;
+  border-radius: 50%;
+  background: #16392d;
+  pointer-events: none;
+}
+
+.certificate-sheet__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 6.4cqw 7cqw 5.4cqw;
+}
+
+.certificate-sheet__brand {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+}
+
+.certificate-sheet .logo-mark,
+:root[data-theme='dark'] .certificate-sheet .logo-mark {
+  flex: none;
+  width: 5.4cqw;
+  height: 5.4cqw;
+  color: #10201b;
+}
+
+.certificate-sheet .logo-mark .logo-mark__f,
+:root[data-theme='dark'] .certificate-sheet .logo-mark .logo-mark__f {
+  fill: #d8f36b;
+}
+
+.certificate-sheet__word {
+  font-family: var(--font-display);
+  font-size: 4cqw;
   font-weight: 800;
-  letter-spacing: 0.2em;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #10201b;
+}
+
+.certificate-sheet__eyebrow {
+  margin: 6.6cqw 0 0;
+  color: #16392d;
+  font-family: var(--font-display);
+  font-size: 1.55cqw;
+  font-weight: 800;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.certificate-sheet h1 {
-  margin: 0 0 6px;
-  color: #10201b;
-  font-size: clamp(2rem, 5vw, 3.4rem);
-  letter-spacing: -0.03em;
-}
-
-.certificate-sheet__course {
-  margin: 6px auto 26px;
-  max-width: 640px;
+.certificate-sheet__lead {
+  margin: 1.6cqw 0 0;
+  color: #16392d;
   font-family: var(--font-serif);
-  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+  font-size: 3cqw;
   font-style: italic;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.certificate-sheet__line {
-  width: 120px;
-  height: 4px;
-  margin: 0 auto 26px;
-  border-radius: 999px;
+.certificate-sheet__name {
+  width: 50%;
+  min-width: 0;
+  margin-top: 5.6cqw;
+  padding-bottom: 1.1cqw;
+  border-bottom: 2px solid #16392d;
+  color: #10201b;
+  font-family: var(--font-display);
+  font-size: 2.9cqw;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.certificate-sheet__text {
+  margin: 1.7cqw 0 0;
+  color: #18241f;
+  font-size: 2.05cqw;
+  line-height: 1.35;
+}
+
+.certificate-sheet__title {
+  display: flex;
+  align-items: center;
+  width: 51%;
+  min-height: 6.2cqw;
+  margin-top: 1.5cqw;
+  padding: 1.2cqw 2cqw;
+  border-radius: 1cqw;
   background: #d8f36b;
+  color: #10201b;
+  font-family: var(--font-display);
+  font-size: 2.3cqw;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.certificate-sheet__note {
+  max-width: 53%;
+  margin: 2.4cqw 0 0;
+  color: #66716b;
+  font-size: 1.8cqw;
+  line-height: 1.5;
 }
 
 .certificate-sheet__meta {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px 34px;
-  margin-top: 30px;
-  padding-top: 22px;
-  border-top: 1px solid rgba(16, 32, 27, 0.16);
+  display: grid;
+  grid-template-columns: 1.1fr 1.1fr 1fr;
+  gap: 2cqw;
+  margin: auto 0 0;
+  padding-top: 1.8cqw;
+  border-top: 1px solid rgba(16, 32, 27, 0.18);
   text-align: left;
 }
 
 .certificate-sheet__meta div {
-  text-align: center;
-  min-width: 140px;
+  min-width: 0;
 }
 
 .certificate-sheet__meta dt {
-  color: #5e6c65;
-  font-size: 0.68rem;
+  color: #66716b;
+  font-family: var(--font-display);
+  font-size: 1.12cqw;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .certificate-sheet__meta dd {
-  margin: 4px 0 0;
+  margin: 0.5cqw 0 0;
+  color: #10201b;
+  font-size: 1.65cqw;
   font-weight: 800;
-  font-size: 0.92rem;
-}
-
-.certificate-sheet__code {
-  margin-top: 26px;
-  color: #5e6c65;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82rem;
-  letter-spacing: 0.08em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 760px) {
@@ -510,9 +587,91 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .certificate-page {
+    padding: 28px 0 56px;
+  }
+
   .certificate-sheet {
-    padding: 38px 22px;
-    border-width: 8px;
+    aspect-ratio: auto;
+    border-radius: 14px;
+  }
+
+  .certificate-sheet__orb {
+    top: -74px;
+    right: -78px;
+    width: 220px;
+    height: 220px;
+  }
+
+  .certificate-sheet__inner {
+    padding: 26px 22px 24px;
+  }
+
+  .certificate-sheet .logo-mark,
+  :root[data-theme='dark'] .certificate-sheet .logo-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .certificate-sheet__brand {
+    gap: 10px;
+  }
+
+  .certificate-sheet__word {
+    font-size: 1.4rem;
+  }
+
+  .certificate-sheet__eyebrow {
+    margin-top: 28px;
+    font-size: 0.7rem;
+  }
+
+  .certificate-sheet__lead {
+    margin-top: 8px;
+    font-size: 1.6rem;
+  }
+
+  .certificate-sheet__name {
+    width: 100%;
+    margin-top: 26px;
+    padding-bottom: 8px;
+    font-size: 1.35rem;
+  }
+
+  .certificate-sheet__text {
+    margin-top: 12px;
+    font-size: 0.92rem;
+  }
+
+  .certificate-sheet__title {
+    width: 100%;
+    min-height: 0;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+  }
+
+  .certificate-sheet__note {
+    max-width: none;
+    margin-top: 14px;
+    font-size: 0.84rem;
+  }
+
+  .certificate-sheet__meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 26px;
+    padding-top: 16px;
+  }
+
+  .certificate-sheet__meta dt {
+    font-size: 0.64rem;
+  }
+
+  .certificate-sheet__meta dd {
+    margin-top: 2px;
+    font-size: 0.9rem;
   }
 
   .extra-form {
@@ -563,6 +722,11 @@
   }
 }
 
+@page {
+  size: A4 landscape;
+  margin: 8mm;
+}
+
 @media print {
   .site-header,
   .site-footer,
@@ -571,11 +735,24 @@
   }
 
   .certificate-page {
+    min-height: 0;
     padding: 0;
   }
 
+  .certificate-page .container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .certificate-stage {
+    max-width: none;
+  }
+
   .certificate-sheet {
-    border-color: #10201b !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    border-radius: 0;
     box-shadow: none;
   }
 }

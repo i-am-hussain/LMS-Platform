@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Award, Printer } from 'lucide-react';
 import { api } from '../api/client.js';
+import { LogoMark } from '../components/Logo.jsx';
 import { PageLoader } from '../components/Spinner.jsx';
-import { formatDate, formatDuration, pluralize } from '../utils/format.js';
+import { formatDate } from '../utils/format.js';
 
 export default function Certificate() {
   const { courseId } = useParams();
@@ -57,36 +58,45 @@ export default function Certificate() {
           </button>
         </div>
 
-        <article className="certificate-sheet">
-          <span className="certificate-sheet__eyebrow">Certificate of completion</span>
-          <h1>Forma</h1>
-          <p>This certifies that</p>
-          <div className="certificate-sheet__course">{certificate.student.name}</div>
-          <p>has successfully completed the course</p>
-          <div className="certificate-sheet__course">{certificate.course.title}</div>
-          <div className="certificate-sheet__line" aria-hidden="true" />
+        <div className="certificate-stage">
+          <article className="certificate-sheet">
+            <span className="certificate-sheet__orb" aria-hidden="true" />
 
-          <dl className="certificate-sheet__meta">
-            <div>
-              <dt>Educator</dt>
-              <dd>{certificate.course.educator?.name || 'Forma educator'}</dd>
-            </div>
-            <div>
-              <dt>Completed on</dt>
-              <dd>{formatDate(certificate.completedAt)}</dd>
-            </div>
-            <div>
-              <dt>Course content</dt>
-              <dd>
-                {pluralize(certificate.course.lessonCount, 'lesson')} · {formatDuration(certificate.course.totalDuration)}
-              </dd>
-            </div>
-          </dl>
+            <div className="certificate-sheet__inner">
+              <div className="certificate-sheet__brand">
+                <LogoMark size={48} />
+                <span className="certificate-sheet__word">forma.</span>
+              </div>
 
-          <p className="certificate-sheet__code">
-            Certificate ID: {certificate.code} · Verify at /api/certificates/verify/{certificate.code}
-          </p>
-        </article>
+              <p className="certificate-sheet__eyebrow">Certificate of completion</p>
+              <p className="certificate-sheet__lead">This certifies that</p>
+
+              <div className="certificate-sheet__name">{certificate.student.name}</div>
+
+              <p className="certificate-sheet__text">has successfully completed the course</p>
+              <div className="certificate-sheet__title">{certificate.course.title}</div>
+
+              <p className="certificate-sheet__note">
+                Hands-on lessons, real projects and a final assessment, completed at the learner&apos;s own pace.
+              </p>
+
+              <dl className="certificate-sheet__meta">
+                <div>
+                  <dt>Date issued</dt>
+                  <dd>{formatDate(certificate.issuedAt || certificate.completedAt)}</dd>
+                </div>
+                <div>
+                  <dt>Instructor</dt>
+                  <dd>{certificate.course.educator?.name || 'Forma educator'}</dd>
+                </div>
+                <div>
+                  <dt>Certificate ID</dt>
+                  <dd>{certificate.code}</dd>
+                </div>
+              </dl>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
   );
