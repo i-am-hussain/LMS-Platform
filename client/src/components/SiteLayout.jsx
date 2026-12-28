@@ -6,6 +6,7 @@ import Footer from './Footer.jsx';
 export default function SiteLayout() {
   const location = useLocation();
   const learningPage = location.pathname.startsWith('/learn/');
+  const workspacePage = location.pathname === '/dashboard' || location.pathname === '/educator';
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -14,10 +15,10 @@ export default function SiteLayout() {
   return (
     <div className="site">
       <Navbar />
-      <main className={`site-main ${learningPage ? 'site-main--learning' : ''}`}>
+      <main className={`site-main ${learningPage ? 'site-main--learning' : ''} ${workspacePage ? 'site-main--workspace' : ''}`}>
         <Outlet />
       </main>
-      {!learningPage && <Footer />}
+      {!learningPage && !workspacePage && <Footer />}
     </div>
   );
 }

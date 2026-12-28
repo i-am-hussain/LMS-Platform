@@ -20,6 +20,7 @@ import Avatar from '../components/Avatar.jsx';
 import MediaImage from '../components/MediaImage.jsx';
 import Modal from '../components/Modal.jsx';
 import MonthlyChart from '../components/MonthlyChart.jsx';
+import WorkspaceShell from '../components/WorkspaceShell.jsx';
 import { PageLoader } from '../components/Spinner.jsx';
 import { firstName, formatDate, formatPrice } from '../utils/format.js';
 
@@ -78,8 +79,9 @@ export default function EducatorDashboard() {
   const stats = data?.stats;
 
   return (
-    <div className="studio-page">
-      <div className="container">
+    <>
+    <WorkspaceShell role="educator" title="Educator studio">
+      <div className="container studio-page">
         <header className="page-head">
           <div>
             <span className="eyebrow">Educator studio</span>
@@ -177,7 +179,7 @@ export default function EducatorDashboard() {
                 <MonthlyChart data={data.monthly} />
               </section>
 
-              <section className="panel recent-panel">
+              <section className="panel recent-panel" id="recent">
                 <div className="panel__head">
                   <div>
                     <span className="eyebrow">Activity</span>
@@ -209,7 +211,7 @@ export default function EducatorDashboard() {
               </section>
             </div>
 
-            <section className="panel studio-courses-panel">
+            <section className="panel studio-courses-panel" id="courses">
               <div className="panel__head">
                 <div>
                   <span className="eyebrow">Your courses</span>
@@ -309,6 +311,7 @@ export default function EducatorDashboard() {
           </>
         )}
       </div>
+      </WorkspaceShell>
 
       <Modal
         open={Boolean(deleteTarget)}
@@ -334,6 +337,6 @@ export default function EducatorDashboard() {
           </div>
         )}
       </Modal>
-    </div>
+    </>
   );
 }

@@ -17,6 +17,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import Avatar from "../components/Avatar.jsx";
 import CourseCard from "../components/CourseCard.jsx";
 import MediaImage from "../components/MediaImage.jsx";
+import WorkspaceShell from "../components/WorkspaceShell.jsx";
 import { PageLoader } from "../components/Spinner.jsx";
 import { firstName, formatDuration, pluralize } from "../utils/format.js";
 
@@ -189,8 +190,8 @@ export default function Dashboard() {
   const latest = activeCourses[0] || completedCourses[0];
 
   return (
-    <div className="dashboard-page">
-      <div className="container">
+    <WorkspaceShell role="student" title="My learning">
+      <div className="container dashboard-page">
         <header className="page-head">
           <div>
             <span className="eyebrow">My learning</span>
@@ -296,7 +297,7 @@ export default function Dashboard() {
             ) : (
               <>
                 {latest && (
-                  <section className="dash-section">
+                  <section className="dash-section" id="courses">
                     <div className="section-head section-head--compact">
                       <div>
                         <span className="eyebrow">Jump back in</span>
@@ -397,7 +398,7 @@ export default function Dashboard() {
             </section>
 
             {certificates.length > 0 && (
-              <section className="dash-section">
+              <section className="dash-section" id="certificates">
                 <div className="section-head section-head--compact">
                   <div>
                     <span className="eyebrow">Achievements</span>
@@ -429,6 +430,6 @@ export default function Dashboard() {
           </>
         )}
       </div>
-    </div>
+    </WorkspaceShell>
   );
 }

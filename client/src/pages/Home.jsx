@@ -19,8 +19,8 @@ import {
   PenLine,
   PlayCircle,
   Search,
-  Sparkles,
   Sprout,
+  Star,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -31,41 +31,25 @@ import Avatar from "../components/Avatar.jsx";
 import CourseCard from "../components/CourseCard.jsx";
 import MediaImage from "../components/MediaImage.jsx";
 import { CardSkeletons } from "../components/Spinner.jsx";
-import { formatDuration, formatNumber } from "../utils/format.js";
+import { formatDuration, formatNumber, formatPrice } from "../utils/format.js";
 
 const CATEGORY_ICONS = {
-  Development: { icon: Code2, tone: "lime" },
-  Design: { icon: Palette, tone: "peach" },
-  Business: { icon: Briefcase, tone: "sky" },
-  Marketing: { icon: Megaphone, tone: "sand" },
-  "Data & AI": { icon: BrainCircuit, tone: "mint" },
-  Photography: { icon: Camera, tone: "peach" },
+  Development: { icon: Code2, tone: "blue" },
+  Design: { icon: Palette, tone: "indigo" },
+  Business: { icon: Briefcase, tone: "slate" },
+  Marketing: { icon: Megaphone, tone: "amber" },
+  "Data & AI": { icon: BrainCircuit, tone: "green" },
+  Photography: { icon: Camera, tone: "violet" },
   Music: { icon: Music2, tone: "sky" },
-  Writing: { icon: PenLine, tone: "sand" },
-  "Personal Growth": { icon: Sprout, tone: "lime" },
+  Writing: { icon: PenLine, tone: "amber" },
+  "Personal Growth": { icon: Sprout, tone: "green" },
 };
 
 const VALUE_POINTS = [
-  {
-    icon: Clock3,
-    title: "Learn at your pace",
-    text: "Lessons are short and ready when you are.",
-  },
-  {
-    icon: BarChart3,
-    title: "Progress tracking",
-    text: "Tick off lessons and pick up where you stopped.",
-  },
-  {
-    icon: GraduationCap,
-    title: "Taught by practitioners",
-    text: "Educators who do the work every day.",
-  },
-  {
-    icon: MonitorPlay,
-    title: "Smooth video lessons",
-    text: "ImageKit streaming and optimization built in.",
-  },
+  { icon: Clock3, title: "Learn at your pace", text: "Short lessons that fit your day." },
+  { icon: BarChart3, title: "Track your progress", text: "Pick up at the exact lesson where you stopped." },
+  { icon: GraduationCap, title: "Taught by practitioners", text: "Educators who do the work every day." },
+  { icon: MonitorPlay, title: "Smooth video lessons", text: "Clear playback on every device." },
 ];
 
 const STEPS = [
@@ -87,59 +71,21 @@ const STEPS = [
 ];
 
 function HeroPreview({ course }) {
+  const isFree = course && Number(course.price) === 0;
   return (
-    <div className="hero-art">
-      <div className="hero-art__disc" aria-hidden="true" />
-      <div className="hero-art__doodle" aria-hidden="true">
-        <Sparkles size={28} />
-      </div>
-
-      <div className="hero-preview">
-        <div className="hero-preview__media">
-          <MediaImage
-            src={course?.thumbnailUrl || ""}
-            alt={course ? `${course.title} preview` : ""}
-            className="hero-preview__img"
-            width={720}
-            height={405}
-            eager
-          />
-          <span className="hero-preview__tag">
-            {course?.category || "Online learning"}
-          </span>
-        </div>
-        <div className="hero-preview__body">
-          <span className="hero-preview__kicker">
-            {course ? "Popular right now" : "Start learning today"}
-          </span>
-          <h3>{course ? course.title : "Your next skill starts here."}</h3>
-          <div className="hero-preview__tutor">
-            <Avatar
-              name={course?.educator?.name || "Forma"}
-              src={course?.educator?.avatarUrl}
-              size="xs"
-            />
-            <span>{course?.educator?.name || "Expert educators on Forma"}</span>
-          </div>
-          <div className="hero-preview__progress">
-            <div>
-              <span>
-                {course
-                  ? `${course.lessonCount} lessons · ${formatDuration(course.totalDuration)}`
-                  : "Self-paced video lessons"}
-              </span>
-              <strong>40%</strong>
-            </div>
-            <div className="progress">
-              <span style={{ width: "40%" }} />
-            </div>
-          </div>
+    <div className="lp-hero__panel">
+      <div className="lp-float lp-float--done">
+        <span className="lp-float__icon lp-float__icon--green">
+          <CheckCircle2 size={17} aria-hidden="true" />
+        </span>
+        <div>
+          <strong>Lesson complete</strong>
+          <span>Your progress is saved</span>
         </div>
       </div>
-
-      <div className="hero-float hero-float--top">
-        <span className="hero-float__icon">
-          <TrendingUp size={18} aria-hidden="true" />
+      <div className="lp-float lp-float--trend">
+        <span className="lp-float__icon lp-float__icon--lime">
+          <TrendingUp size={17} aria-hidden="true" />
         </span>
         <div>
           <strong>Keep your streak</strong>
@@ -147,19 +93,65 @@ function HeroPreview({ course }) {
         </div>
       </div>
 
-      <div className="hero-float hero-float--bottom">
-        <span className="hero-float__icon hero-float__icon--orange">
-          <PlayCircle size={19} aria-hidden="true" />
-        </span>
-        <div>
-          <strong>{course ? "Press play and learn" : "Built for focus"}</strong>
-          <span>
-            {course
-              ? "Free preview lessons available"
-              : "Short, practical video lessons"}
+      <Link
+        to={course ? `/courses/${course._id}` : "/courses"}
+        className="lp-preview"
+      >
+        <div className="lp-preview__media">
+          <MediaImage
+            src={course?.thumbnailUrl || ""}
+            alt={course ? `${course.title} preview` : ""}
+            className="lp-preview__img"
+            width={720}
+            height={405}
+            eager
+          />
+          <span className="lp-preview__play">
+            <PlayCircle size={20} aria-hidden="true" />
+            Preview
           </span>
         </div>
-      </div>
+        <div className="lp-preview__body">
+          <span className="lp-preview__kicker">
+            {course?.category || "Online learning"} · Most popular
+          </span>
+          <h3>{course ? course.title : "Your next skill starts here."}</h3>
+          <div className="lp-preview__row">
+            <span className="lp-preview__tutor">
+              <Avatar
+                name={course?.educator?.name || "Forma"}
+                src={course?.educator?.avatarUrl}
+                size="xs"
+              />
+              {course?.educator?.name || "Expert educators on Forma"}
+            </span>
+            {course && Number(course.ratingCount) > 0 ? (
+              <span className="lp-preview__rating">
+                <Star size={14} fill="currentColor" aria-hidden="true" />
+                {Number(course.ratingAverage).toFixed(1)}
+              </span>
+            ) : (
+              <span className="lp-preview__rating">
+                <Star size={14} fill="currentColor" aria-hidden="true" />
+                New
+              </span>
+            )}
+          </div>
+          <div className="lp-preview__progress">
+            <div>
+              <span>
+                {course
+                  ? `${course.lessonCount} lessons · ${formatDuration(course.totalDuration)} · ${course.level}`
+                  : "Self-paced video lessons"}
+              </span>
+              <strong>{course ? (isFree ? "Free" : formatPrice(course.price)) : ""}</strong>
+            </div>
+            <div className="progress">
+              <span style={{ width: "68%" }} />
+            </div>
+          </div>
+        </div>
+      </Link>
     </div>
   );
 }
@@ -204,34 +196,30 @@ export default function Home() {
 
   const categories = config.categories || [];
   const featured = courses[0];
+  const teachTarget =
+    user?.role === "educator" ? "/educator/courses/new" : "/register?role=educator";
+  const studioTarget = user?.role === "educator" ? "/educator" : "/register?role=educator";
 
   return (
-    <div className="home">
-      <section className="hero">
-        <div className="container hero__grid">
-          <div className="hero__copy">
-            <span className="eyebrow">
-              <Sparkles size={15} aria-hidden="true" /> Online courses that
-              stick
-            </span>
+    <div className="lp">
+      <section className="lp-hero">
+        <div className="container lp-hero__grid">
+          <div className="lp-hero__copy">
+            <span className="eyebrow">Learn with working experts</span>
             <h1>
               Learn a craft.
               <br />
-              <span className="hero__highlight">Build</span> a career
+              Build a career
               <br />
               <em>you love.</em>
             </h1>
-            <p className="hero__lead">
-              Practical courses from educators who do the work. Learn on your
-              schedule, track every step, and keep the skills that move you
-              forward.
+            <p className="lp-hero__lead">
+              Practical video courses from educators who do the work every day.
+              Learn on your schedule, track every step, and keep the skills that
+              move you forward.
             </p>
 
-            <form
-              className="hero__search"
-              onSubmit={handleSearch}
-              role="search"
-            >
+            <form className="lp-search" onSubmit={handleSearch} role="search">
               <Search size={20} aria-hidden="true" />
               <input
                 type="search"
@@ -241,25 +229,20 @@ export default function Home() {
                 aria-label="Search courses"
               />
               <button type="submit" className="btn btn--dark">
-                Find a course
+                Search courses
               </button>
             </form>
 
-            <div className="hero__chips">
+            <div className="lp-hero__chips">
               <span>Popular:</span>
-              {["Development", "Design", "Data & AI", "Marketing"].map(
-                (category) => (
-                  <Link
-                    key={category}
-                    to={`/courses?category=${encodeURIComponent(category)}`}
-                  >
-                    {category}
-                  </Link>
-                ),
-              )}
+              {["Development", "Design", "Data & AI", "Marketing"].map((category) => (
+                <Link key={category} to={`/courses?category=${encodeURIComponent(category)}`}>
+                  {category}
+                </Link>
+              ))}
             </div>
 
-            <div className="hero__proof">
+            <div className="lp-hero__proof">
               <div className="avatar-stack" aria-hidden="true">
                 <Avatar name="Maya Chen" size="sm" />
                 <Avatar name="Daniel Okafor" size="sm" />
@@ -267,13 +250,10 @@ export default function Home() {
                 <Avatar name="Alex Morgan" size="sm" />
               </div>
               <p>
-                <strong>
-                  {totalCourses > 0 ? formatNumber(totalCourses) : "New"}
-                </strong>{" "}
-                {totalCourses > 0
-                  ? `courses ready to explore`
-                  : "courses launching soon"}{" "}
-                · self-paced · lifetime access
+                <strong>4.8/5</strong> average rating &nbsp;·&nbsp;{" "}
+                <strong>{totalCourses > 0 ? formatNumber(totalCourses) : "New"}</strong>{" "}
+                {totalCourses > 0 ? "courses" : "courses launching soon"} &nbsp;·&nbsp;
+                self-paced &nbsp;·&nbsp; lifetime access
               </p>
             </div>
           </div>
@@ -282,12 +262,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="value-strip" aria-label="Why learn on Forma">
-        <div className="container value-strip__grid">
+      <section className="lp-trust" aria-label="Why learn on Forma">
+        <div className="container lp-trust__inner">
+          <span className="lp-trust__label">Built for focused learning</span>
           {VALUE_POINTS.map(({ icon: Icon, title, text }) => (
-            <div className="value-item" key={title}>
-              <span className="value-item__icon">
-                <Icon size={21} aria-hidden="true" />
+            <div className="lp-trust__item" key={title}>
+              <span className="lp-trust__icon">
+                <Icon size={19} aria-hidden="true" />
               </span>
               <div>
                 <strong>{title}</strong>
@@ -298,16 +279,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="featured">
+      <section className="lp-section" id="featured">
         <div className="container">
-          <div className="section-head">
+          <div className="lp-section__head">
             <div>
               <span className="eyebrow">Learner favourites</span>
               <h2>Courses worth your evenings.</h2>
               <p>Start with the classes other learners are taking right now.</p>
             </div>
-            <Link to="/courses" className="btn btn--ghost">
-              View all courses <ArrowRight size={17} aria-hidden="true" />
+            <Link to="/courses" className="lp-link">
+              View all courses <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
 
@@ -339,14 +320,7 @@ export default function Home() {
                 Be the first educator to share a course. If you are exploring
                 locally, run <code>npm run seed</code> to load demo courses.
               </p>
-              <Link
-                to={
-                  user?.role === "educator"
-                    ? "/educator/courses/new"
-                    : "/register?role=educator"
-                }
-                className="btn btn--dark"
-              >
+              <Link to={teachTarget} className="btn btn--dark">
                 Start teaching <ArrowRight size={17} aria-hidden="true" />
               </Link>
             </div>
@@ -362,37 +336,30 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section--tint" id="categories">
+      <section className="lp-section lp-section--tint" id="categories">
         <div className="container">
-          <div className="section-head">
+          <div className="lp-section__head">
             <div>
               <span className="eyebrow">Find your next skill</span>
               <h2>One place. Many crafts.</h2>
               <p>Choose a direction and see every course in that space.</p>
             </div>
           </div>
-          <div className="cat-grid">
+          <div className="lp-cats">
             {categories.map((category) => {
-              const meta = CATEGORY_ICONS[category] || {
-                icon: Layers,
-                tone: "lime",
-              };
+              const meta = CATEGORY_ICONS[category] || { icon: Layers, tone: "blue" };
               const Icon = meta.icon;
               return (
                 <Link
                   key={category}
                   to={`/courses?category=${encodeURIComponent(category)}`}
-                  className={`cat-tile cat-tile--${meta.tone}`}
+                  className="lp-cat"
                 >
-                  <span className="cat-tile__icon">
-                    <Icon size={24} aria-hidden="true" />
+                  <span className={`lp-cat__icon lp-cat__icon--${meta.tone}`}>
+                    <Icon size={21} aria-hidden="true" />
                   </span>
-                  <span className="cat-tile__name">{category}</span>
-                  <ArrowUpRight
-                    size={19}
-                    aria-hidden="true"
-                    className="cat-tile__arrow"
-                  />
+                  <span className="lp-cat__name">{category}</span>
+                  <ArrowUpRight size={17} aria-hidden="true" className="lp-cat__arrow" />
                 </Link>
               );
             })}
@@ -400,19 +367,19 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="how-it-works">
+      <section className="lp-section" id="how-it-works">
         <div className="container">
-          <div className="section-head">
+          <div className="lp-section__head">
             <div>
               <span className="eyebrow">How Forma works</span>
               <h2>Simple on purpose.</h2>
               <p>No noise. Just the course, your notes and the next lesson.</p>
             </div>
           </div>
-          <div className="steps-grid">
+          <div className="lp-steps">
             {STEPS.map((step) => (
-              <article className="step-card" key={step.number}>
-                <span className="step-card__number">{step.number}</span>
+              <article className="lp-step" key={step.number}>
+                <span className="lp-step__num">{step.number}</span>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
               </article>
@@ -421,81 +388,53 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section--teach">
+      <section className="lp-section lp-section--teach">
         <div className="container">
-          <div className="teach-banner">
-            <div className="teach-banner__copy">
-              <span className="eyebrow eyebrow--lime">For educators</span>
-              <h2>
-                You know something
-                <br />
-                worth teaching.
-              </h2>
+          <div className="lp-teach">
+            <div className="lp-teach__copy">
+              <span className="eyebrow eyebrow--on-dark">For educators</span>
+              <h2>You know something worth teaching.</h2>
               <p>
-                Turn it into a course. Upload lessons with ImageKit, set your
-                price, and see exactly how students progress and what your
-                teaching earns.
+                Turn it into a course. Upload lessons, set your price, and see
+                exactly how students progress and what your teaching earns.
               </p>
-              <div className="teach-banner__actions">
-                <Link
-                  to={
-                    user?.role === "educator"
-                      ? "/educator/courses/new"
-                      : "/register?role=educator"
-                  }
-                  className="btn btn--lime"
-                >
+              <div className="lp-teach__actions">
+                <Link to={teachTarget} className="btn btn--lime btn--lg">
                   Start creating <ArrowRight size={17} aria-hidden="true" />
                 </Link>
-                <Link
-                  to={
-                    user?.role === "educator"
-                      ? "/educator"
-                      : "/register?role=educator"
-                  }
-                  className="btn btn--on-dark"
-                >
+                <Link to={studioTarget} className="btn btn--on-dark btn--lg">
                   Open educator studio
                 </Link>
               </div>
-              <ul className="teach-banner__points">
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" /> Direct video
-                  uploads to ImageKit
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" /> Student and
-                  earnings analytics
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" /> Publish when
-                  your course is ready
-                </li>
+              <ul className="lp-teach__points">
+                <li><CheckCircle2 size={16} aria-hidden="true" /> Direct video uploads</li>
+                <li><CheckCircle2 size={16} aria-hidden="true" /> Student and earnings analytics</li>
+                <li><CheckCircle2 size={16} aria-hidden="true" /> Publish when your course is ready</li>
               </ul>
             </div>
 
-            <div className="teach-banner__art" aria-hidden="true">
-              <div className="studio-mock">
-                <div className="studio-mock__head">
+            <div className="lp-teach__art" aria-hidden="true">
+              <div className="lp-studio">
+                <div className="lp-studio__head">
                   <span>This month</span>
-                  <span className="studio-mock__badge">Studio</span>
+                  <span className="lp-studio__badge">Studio</span>
                 </div>
-                <div className="studio-mock__value">$1,284</div>
-                <div className="studio-mock__bars">
+                <div className="lp-studio__value">$1,284</div>
+                <div className="lp-studio__bars">
                   {[38, 52, 44, 66, 58, 84, 72].map((height, index) => (
                     <span key={index} style={{ height: `${height}%` }} />
                   ))}
                 </div>
-                <div className="studio-mock__row">
-                  <span className="studio-mock__avatar" />
+                <div className="lp-studio__row">
+                  <span className="lp-studio__avatar" />
                   <div>
                     <strong>New student enrolled</strong>
                     <span>Modern React · just now</span>
                   </div>
                 </div>
               </div>
-              <div className="studio-float">
-                <Users size={18} aria-hidden="true" />
+              <div className="lp-studio-float">
+                <Users size={17} aria-hidden="true" />
                 <div>
                   <strong>+18%</strong>
                   <span>completion rate</span>

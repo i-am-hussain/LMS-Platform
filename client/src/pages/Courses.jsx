@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "../api/client.js";
 import { useConfig } from "../context/ConfigContext.jsx";
 import CourseCard from "../components/CourseCard.jsx";
@@ -152,127 +152,147 @@ export default function Courses() {
   for (let page = firstPage; page <= lastPage; page += 1)
     pageNumbers.push(page);
 
+  const priceOptions = [
+    { value: "all", label: "All prices" },
+    { value: "free", label: "Free" },
+    { value: "paid", label: "Paid" },
+  ];
+
   return (
     <div className="catalog-page">
-      <section className="catalog-head">
-        <div className="container catalog-head__inner">
-          <div>
-            <span className="eyebrow">Course catalog</span>
-            <h1>Explore courses</h1>
-            <p>
-              Pick a skill. Press play. Learn something you can use this week.
-            </p>
-          </div>
-          <div className="catalog-head__shape" aria-hidden="true" />
-        </div>
-      </section>
-
-      <section className="container catalog">
-        <div className="catalog-search">
-          <Search size={20} aria-hidden="true" />
-          <input
-            type="search"
-            value={filters.search}
-            onChange={(event) => update({ search: event.target.value })}
-            placeholder="Search by course, topic or educator"
-            aria-label="Search courses"
-          />
-          {filters.search && (
-            <button
-              type="button"
-              className="catalog-search__clear"
-              onClick={() => update({ search: "" })}
-              aria-label="Clear search"
-            >
-              <X size={17} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <div
-          className="catalog-categories"
-          role="group"
-          aria-label="Filter by category"
-        >
-          {["All", ...categories].map((category) => (
-            <button
-              key={category}
-              type="button"
-              className={`chip ${filters.category === category ? "is-active" : ""}`}
-              onClick={() => update({ category })}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        <div className="catalog-toolbar">
-          <div className="catalog-toolbar__left">
-            <span className="catalog-toolbar__icon">
-              <SlidersHorizontal size={16} aria-hidden="true" />
-            </span>
-            <div className="select-field">
-              <label htmlFor="filter-level">Level</label>
-              <select
-                id="filter-level"
-                value={filters.level}
-                onChange={(event) => update({ level: event.target.value })}
+      <section className="cat-head">
+        <div className="container">
+          <span className="eyebrow">Course catalog</span>
+          <h1>Explore courses</h1>
+          <p>Find a course by topic, level or price. Every course includes free preview lessons.</p>
+          <div className="cat-search">
+            <Search size={20} aria-hidden="true" />
+            <input
+              type="search"
+              value={filters.search}
+              onChange={(event) => update({ search: event.target.value })}
+              placeholder="Search by course, topic or educator"
+              aria-label="Search courses"
+            />
+            {filters.search && (
+              <button
+                type="button"
+                className="cat-search__clear"
+                onClick={() => update({ search: "" })}
+                aria-label="Clear search"
               >
-                <option value="All">All levels</option>
-                {levels.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="select-field">
-              <label htmlFor="filter-price">Price</label>
-              <select
-                id="filter-price"
-                value={filters.price}
-                onChange={(event) => update({ price: event.target.value })}
-              >
-                <option value="all">Any price</option>
-                <option value="free">Free</option>
-                <option value="paid">Paid</option>
-              </select>
-            </div>
-            {hasActiveFilters && (
-              <button type="button" className="link-btn" onClick={clearFilters}>
-                Clear filters
+                <X size={17} aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="select-field select-field--sort">
-            <label htmlFor="filter-sort">Sort by</label>
-            <select
-              id="filter-sort"
-              value={filters.sort}
-              onChange={(event) => update({ sort: event.target.value })}
-            >
-              <option value="newest">Newest first</option>
-              <option value="popular">Most popular</option>
-              <option value="price-low">Price: low to high</option>
-              <option value="price-high">Price: high to low</option>
-              <option value="rating">Highest rated</option>
-            </select>
-          </div>
         </div>
+      </section>
 
-        <div id="catalog-results" className="catalog-results">
-          <div className="catalog-results__head">
+      <section className="container cat-layout">
+        <aside className="cat-filters" aria-label="Course filters">
+          <div className="cat-filters__head">
+            <span>
+              <SlidersHorizontal size={16} aria-hidden="true" /> Filters
+            </span>
+            {hasActiveFilters && (
+              <button type="button" className="link-btn" onClick={clearFilters}>
+                Clear all
+              </button>
+            )}
+          </div>
+
+          <div className="cat-group">
+            <h4>Category</h4>
+            {["All", ...categories].map((category) => {
+              const active = filters.category === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  className={`cat-option ${active ? "is-active" : ""}`}
+                  onClick={() => update({ category })}
+                  aria-pressed={active}
+                >
+                  <span className="cat-box">
+                    {active && <Check size={11} aria-hidden="true" />}
+                  </span>
+                  {category === "All" ? "All categories" : category}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="cat-group">
+            <h4>Level</h4>
+            {["All", ...levels].map((level) => {
+              const active = filters.level === level;
+              return (
+                <button
+                  key={level}
+                  type="button"
+                  className={`cat-option ${active ? "is-active" : ""}`}
+                  onClick={() => update({ level })}
+                  aria-pressed={active}
+                >
+                  <span className="cat-box">
+                    {active && <Check size={11} aria-hidden="true" />}
+                  </span>
+                  {level === "All" ? "All levels" : level}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="cat-group">
+            <h4>Price</h4>
+            {priceOptions.map((option) => {
+              const active = filters.price === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  className={`cat-option ${active ? "is-active" : ""}`}
+                  onClick={() => update({ price: option.value })}
+                  aria-pressed={active}
+                >
+                  <span className="cat-radio" />
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
+
+        <div id="catalog-results" className="cat-results">
+          <div className="cat-toolbar">
             <p>
-              {loading
-                ? "Finding courses…"
-                : `${pluralize(meta.total, "course")} found`}
-              {!loading && filters.search.trim() && (
+              {loading ? (
+                "Finding courses…"
+              ) : (
                 <>
-                  {" "}
-                  for <strong>“{filters.search.trim()}”</strong>
+                  <strong>{pluralize(meta.total, "course")}</strong> found
+                  {filters.search.trim() && (
+                    <>
+                      {" "}for <strong>“{filters.search.trim()}”</strong>
+                    </>
+                  )}
                 </>
               )}
             </p>
+            <div className="select-field select-field--sort">
+              <label htmlFor="filter-sort">Sort by</label>
+              <select
+                id="filter-sort"
+                value={filters.sort}
+                onChange={(event) => update({ sort: event.target.value })}
+              >
+                <option value="newest">Newest first</option>
+                <option value="popular">Most popular</option>
+                <option value="price-low">Price: low to high</option>
+                <option value="price-high">Price: high to low</option>
+                <option value="rating">Highest rated</option>
+              </select>
+            </div>
           </div>
 
           {loading && <CardSkeletons count={6} />}
@@ -303,11 +323,7 @@ export default function Courses() {
                 Try a different search, or clear the filters to see every
                 course.
               </p>
-              <button
-                type="button"
-                className="btn btn--dark"
-                onClick={clearFilters}
-              >
+              <button type="button" className="btn btn--dark" onClick={clearFilters}>
                 Clear filters
               </button>
             </div>
@@ -338,9 +354,7 @@ export default function Courses() {
                         type="button"
                         className={`page-btn ${page === filters.page ? "is-active" : ""}`}
                         onClick={() => goToPage(page)}
-                        aria-current={
-                          page === filters.page ? "page" : undefined
-                        }
+                        aria-current={page === filters.page ? "page" : undefined}
                       >
                         {page}
                       </button>
