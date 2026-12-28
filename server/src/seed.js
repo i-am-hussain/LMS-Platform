@@ -2,7 +2,7 @@
  * Seed demo content so you can explore Forma right away:
  *   npm run seed
  *
- * Creates 3 educators, 10 students, 10 courses (9 published + 1 draft) and
+ * Creates 3 educators, 10 students, 46 courses (45 published + 1 draft) and
  * enrollments spread across the last six months. Demo users have no password:
  * sign in through Clerk and the matching record is linked by email.
  *
@@ -15,6 +15,7 @@ import { env } from './config/env.js';
 import { User } from './models/User.js';
 import { Course } from './models/Course.js';
 import { Enrollment } from './models/Enrollment.js';
+import { additionalCoursesSeed } from './data/courseCatalog.js';
 
 const VIDEOS = [
   'https://ik.imagekit.io/demo/sample-video.mp4',
@@ -317,6 +318,8 @@ const coursesSeed = [
   },
 ];
 
+const allCoursesSeed = [...coursesSeed, ...additionalCoursesSeed];
+
 async function seed() {
   if (!env.mongoUri) {
     throw new Error('MONGO_URI is missing. Add it to the .env file in the project root, then run "npm run seed" again.');
@@ -346,7 +349,7 @@ async function seed() {
   const educatorByEmail = new Map(educators.map((educator) => [educator.email, educator]));
 
   const courses = [];
-  for (const seedCourse of coursesSeed) {
+  for (const seedCourse of allCoursesSeed) {
     const { educator: educatorEmail, ...data } = seedCourse;
     const course = await Course.create({
       ...data,

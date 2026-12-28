@@ -16,7 +16,8 @@
     "dev:local": "concurrently -k -n API,WEB -c yellow,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "build": "npm run build -w client",
     "start": "npm run start -w server",
-    "seed": "npm run seed -w server"
+    "seed": "npm run seed -w server",
+    "seed:courses": "npm run seed:courses -w server"
   },
   "devDependencies": {
     "concurrently": "^10.1.0"

@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "seed": "node src/seed.js"
+    "seed": "node src/seed.js",
+    "seed:courses": "node src/seed-courses.js"
   },
   "dependencies": {
     "@clerk/backend": "^3.41.0",

@@ -20,7 +20,7 @@ Built with **React (Vite)**, **Node.js + Express**, **MongoDB (Mongoose)**, and 
 | **Course editor** | Draft/publish workflow, thumbnail upload, outcomes, lesson builder with reorder, preview toggle, duration, direct ImageKit video uploads, pricing, publishing checklist. |
 | **Analytics** | Per-course revenue, students, completion rate, average progress, 6-month chart, lesson-by-lesson completion, student progress table. |
 | **ImageKit** | Direct browser uploads with server-signed auth, image resizing/quality/format optimization via `@imagekit/react`, and ImageKit Video Player (`@imagekit/video-player`) for uploaded and ImageKit-hosted videos. |
-| **Demo data** | Optional seed with 3 educators, 10 students, 9 published courses, 1 draft and 30 enrollments across 6 months. |
+| **Demo data** | Optional seed with 3 educators, 10 students, 46 courses (45 published + 1 draft) and enrollments across 6 months. `npm run seed:courses` appends the expanded catalog without replacing existing data. |
 
 ---
 
@@ -62,6 +62,7 @@ Open http://localhost:5000.
 | --- | --- |
 | `npm run dev` | Runs the API with file watching and the Vite dev server. |
 | `npm run seed` | Adds demo educators, students, courses and enrollments. Safe to run again: it only replaces `@forma.demo` data. |
+| `npm run seed:courses` | Adds the expanded course catalog without deleting existing courses. Safe to run again. |
 | `npm run build` | Builds the React app into `client/dist`. |
 | `npm start` | Starts the production API server and serves `client/dist` when present. |
 
