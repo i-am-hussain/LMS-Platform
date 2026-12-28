@@ -1053,6 +1053,8 @@ h1, h2, h3, h4 {
 .hero-preview-btn {
   position: absolute;
   top: 50%;
+  right: auto;
+  bottom: auto;
   left: 50%;
   display: inline-flex;
   align-items: center;
@@ -1066,6 +1068,9 @@ h1, h2, h3, h4 {
   box-shadow: 0 16px 36px rgba(15, 23, 42, 0.28);
   transform: translate(-50%, -50%);
   cursor: pointer;
+}
+.hero-preview-btn:hover {
+  transform: translate(-50%, calc(-50% - 2px));
 }
 .hero-preview-btn > svg {
   width: 40px;
@@ -1087,7 +1092,7 @@ h1, h2, h3, h4 {
 }
 .hero-preview-btn strong { display: block; font-size: 0.84rem; font-weight: 650; text-align: left; }
 
-.detail-section { padding: 26px 0; border-bottom: 1px solid var(--line); }
+.detail-section { margin-bottom: 0; padding: 26px 0; border-bottom: 1px solid var(--line); }
 .detail-section:last-child { border-bottom: 0; padding-bottom: 0; }
 .detail-section h2 { margin: 0 0 14px; font-size: 1.3rem; font-weight: 750; letter-spacing: -0.025em; }
 .detail-section__head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
