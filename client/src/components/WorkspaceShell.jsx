@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Award, BarChart3, Bookmark, BookOpen, LayoutDashboard, Plus, Search, Settings, User, Wallet } from 'lucide-react';
+import { Award, Bookmark, BookOpen, LayoutDashboard, Plus, Search, Settings, User, Wallet } from 'lucide-react';
 import Avatar from './Avatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -62,11 +62,6 @@ export default function WorkspaceShell({ role = 'student', title, children }) {
             <Search size={16} aria-hidden="true" />
             {isEducator ? 'Search courses or students' : 'Search my courses'}
           </Link>
-          {isEducator && (
-            <Link to="/account" className="icon-btn ws-top__icon" aria-label="Account">
-              <BarChart3 size={17} aria-hidden="true" />
-            </Link>
-          )}
           <Link to="/account" className="ws-top__avatar" aria-label="Open account">
             <Avatar name={user?.name || 'Forma learner'} src={user?.avatarUrl} size="sm" />
           </Link>
