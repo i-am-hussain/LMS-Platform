@@ -27,7 +27,7 @@ export function ThemeProvider({ children }) {
       // ignore
     }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1411' : '#10201b');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#ffffff');
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
