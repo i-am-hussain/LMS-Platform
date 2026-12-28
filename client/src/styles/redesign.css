@@ -4,6 +4,11 @@
    Loaded after the original page styles, before theme.css (dark mode).
    ------------------------------------------------------------------ */
 
+:root {
+  --line-2: #eef2f7;
+  --amber-soft: #fef3e2;
+}
+
 body {
   font-family: var(--font-body);
   background: var(--paper);

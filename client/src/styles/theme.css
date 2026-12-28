@@ -1,368 +1,419 @@
 /* ------------------------------------------------------------------
-   Dark theme. Toggle sets data-theme="dark" on <html>.
+   Dark theme for the redesign. Toggle sets data-theme="dark" on <html>.
    ------------------------------------------------------------------ */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #eef5ef;
-  --ink-soft: #cfe0d6;
-  --paper: #0b1411;
-  --surface: #12201b;
-  --surface-soft: #172a23;
-  --lime: #d8f36b;
+  --ink: #f1f5f9;
+  --ink-soft: #e2e8f0;
+  --paper: #0b1120;
+  --surface: #111a2e;
+  --surface-soft: #16213a;
+  --primary: #5b84ff;
+  --primary-dark: #8aa6ff;
+  --primary-soft: rgba(91, 132, 255, 0.16);
+  --lime: #b7e24b;
   --lime-strong: #c7e84c;
-  --orange: #ff7b52;
-  --peach: #ffd9c7;
-  --sky: #cfe4f7;
-  --sand: #f4e3bc;
-  --mint: #cdeee0;
-  --text: #d9e6de;
-  --muted: #9bb0a6;
-  --muted-2: #7d9389;
-  --line: rgba(232, 244, 236, 0.12);
-  --line-strong: rgba(232, 244, 236, 0.25);
-  --danger: #ff8668;
-  --danger-soft: rgba(197, 65, 43, 0.2);
-  --success: #6fd99b;
-  --success-soft: rgba(31, 122, 76, 0.24);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.55);
+  --lime-soft: rgba(183, 226, 75, 0.14);
+  --orange: #fb923c;
+  --peach: #3a2a1e;
+  --sky: #172a4a;
+  --sand: #3a321a;
+  --mint: #122e24;
+  --text: #cbd5e1;
+  --muted: #94a3b8;
+  --muted-2: #7c8ba1;
+  --line: rgba(226, 232, 240, 0.12);
+  --line-2: rgba(226, 232, 240, 0.08);
+  --line-strong: rgba(226, 232, 240, 0.22);
+  --danger: #f87171;
+  --danger-soft: rgba(220, 38, 38, 0.16);
+  --success: #4ade80;
+  --success-soft: rgba(22, 163, 74, 0.18);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 28px 60px rgba(0, 0, 0, 0.5);
 }
 
-/* Primary button becomes lime in dark mode so it stands out on dark paper. */
-:root[data-theme='dark'] .btn--dark {
-  background: var(--lime);
-  color: #10201b;
-}
-
-:root[data-theme='dark'] .btn--dark:hover:not(:disabled) {
-  background: var(--lime-strong);
-  color: #10201b;
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
-}
-
-/* Text that sits on bright accent backgrounds stays dark. */
-:root[data-theme='dark'] .btn--lime,
-:root[data-theme='dark'] .pill--lime,
-:root[data-theme='dark'] .role-chip,
-:root[data-theme='dark'] .empty-card__icon,
-:root[data-theme='dark'] .cat-tile__icon,
-:root[data-theme='dark'] .stat-card__icon,
-:root[data-theme='dark'] .hero-float__icon,
-:root[data-theme='dark'] .hero-float__icon--orange,
-:root[data-theme='dark'] .curriculum-row__tag,
-:root[data-theme='dark'] .outcomes__check,
-:root[data-theme='dark'] .outcome-row__num,
-:root[data-theme='dark'] .purchase-card__flag,
-:root[data-theme='dark'] .continue-card__done,
-:root[data-theme='dark'] .studio-float,
-:root[data-theme='dark'] .avatar,
-:root[data-theme='dark'] .avatar--c0,
-:root[data-theme='dark'] .avatar--c1,
-:root[data-theme='dark'] .avatar--c2,
-:root[data-theme='dark'] .avatar--c3,
-:root[data-theme='dark'] .avatar--c4,
-:root[data-theme='dark'] .avatar--c5 {
-  color: #10201b;
-}
-
-/* Dark panels keep their own deep color instead of using the light ink token. */
-:root[data-theme='dark'] .site-footer {
-  background: #08110e;
-}
-
-:root[data-theme='dark'] .teach-banner,
-:root[data-theme='dark'] .auth-aside {
-  background: #10231d;
-}
-
-:root[data-theme='dark'] .toast {
-  background: #1a2f28;
-}
-
-:root[data-theme='dark'] .hero-art__disc {
-  background: #16302a;
-}
-
-:root[data-theme='dark'] .value-item__icon,
-:root[data-theme='dark'] .editor-section__num {
-  background: var(--lime);
-  color: #10201b;
-}
-
-:root[data-theme='dark'] .boot-screen__bar {
-  background: rgba(232, 244, 236, 0.12);
-}
-
-:root[data-theme='dark'] .boot-screen__bar span {
-  background: var(--lime);
-}
-
-/* Logo mark: lime square with a dark F so it stays sharp on dark panels. */
-:root[data-theme='dark'] .logo-mark,
-:root[data-theme='dark'] .logo--light .logo-mark {
-  color: var(--lime);
-}
-
-:root[data-theme='dark'] .logo-mark .logo-mark__f {
-  fill: #10201b;
-}
-
-/* Header, strips and chips */
+/* Header, footer and shell */
 :root[data-theme='dark'] .site-header {
+  background: rgba(11, 17, 32, 0.92);
   border-bottom-color: var(--line);
-  background: rgba(11, 20, 17, 0.9);
 }
-
-@media (max-width: 960px) {
-  :root[data-theme='dark'] .site-header {
-    background: rgba(11, 20, 17, 0.98);
-  }
+:root[data-theme='dark'] .logo--light {
+  color: #fff;
 }
-
-:root[data-theme='dark'] .nav__link:hover {
-  background: rgba(232, 244, 236, 0.08);
-}
-
-:root[data-theme='dark'] .nav__link.is-active {
-  background: rgba(232, 244, 236, 0.12);
-}
-
-:root[data-theme='dark'] .value-strip {
-  background: rgba(18, 32, 27, 0.6);
-}
-
-:root[data-theme='dark'] .section--tint {
-  background: #0f1b17;
-}
-
-:root[data-theme='dark'] .hero__chips a {
-  background: rgba(232, 244, 236, 0.08);
-  color: var(--ink);
-}
-
-:root[data-theme='dark'] .hero__chips a:hover {
-  background: var(--lime);
-  color: #10201b;
-}
-
-:root[data-theme='dark'] .hero__highlight {
-  background: linear-gradient(transparent 60%, rgba(216, 243, 107, 0.3) 60%);
-}
-
-:root[data-theme='dark'] .chip:hover {
-  background: rgba(232, 244, 236, 0.08);
-}
-
-:root[data-theme='dark'] .chip.is-active {
-  border-color: var(--lime);
-  background: var(--lime);
-  color: #10201b;
-}
-
-/* Cards and media backgrounds */
-:root[data-theme='dark'] .course-card,
-:root[data-theme='dark'] .cat-tile,
-:root[data-theme='dark'] .hero-preview,
-:root[data-theme='dark'] .hero-float,
-:root[data-theme='dark'] .auth-page {
-  border-color: var(--line);
-}
-
-:root[data-theme='dark'] .course-card {
-  box-shadow: none;
-}
-
-:root[data-theme='dark'] .course-card:hover {
-  border-color: var(--line-strong);
-}
-
-:root[data-theme='dark'] .course-card__category {
-  background: rgba(8, 17, 14, 0.85);
-  color: #fffdf8;
-}
-
-:root[data-theme='dark'] .hero-preview__media,
-:root[data-theme='dark'] .hero-preview__tag,
-:root[data-theme='dark'] .course-card__thumb,
-:root[data-theme='dark'] .course-detail__hero,
-:root[data-theme='dark'] .continue-card__media,
-:root[data-theme='dark'] .checkout__thumb,
-:root[data-theme='dark'] .studio-row__thumb,
-:root[data-theme='dark'] .thumb-editor__preview {
-  background: #182a24;
-}
-
-:root[data-theme='dark'] .hero-preview__tag {
-  background: rgba(18, 32, 27, 0.94);
-  color: var(--ink);
-}
-
-:root[data-theme='dark'] .hero-preview-btn {
-  background: rgba(18, 32, 27, 0.95);
-  color: var(--ink);
-}
-
-:root[data-theme='dark'] .hero-preview-btn > svg {
-  color: #10201b;
-}
-
-/* Buttons and small controls */
-:root[data-theme='dark'] .btn--soft {
-  background: #22352e;
-  color: var(--ink);
-}
-
-:root[data-theme='dark'] .btn--soft:hover:not(:disabled) {
-  background: #2a4038;
-}
-
-:root[data-theme='dark'] .btn--ghost:hover:not(:disabled) {
-  background: rgba(232, 244, 236, 0.08);
-  border-color: var(--ink);
-}
-
-:root[data-theme='dark'] .icon-btn:hover:not(:disabled) {
-  background: var(--surface-soft);
-}
-
-:root[data-theme='dark'] .status-badge--soft {
-  background: #22352e;
+:root[data-theme='dark'] .nav__link {
   color: var(--muted);
 }
-
-:root[data-theme='dark'] .progress,
-:root[data-theme='dark'] .upload-progress {
-  background: rgba(232, 244, 236, 0.12);
+:root[data-theme='dark'] .nav__link:hover,
+:root[data-theme='dark'] .nav__link.is-active {
+  background: none;
+  color: var(--ink);
+}
+:root[data-theme='dark'] .site-footer {
+  background: #070d1b;
+  border-top: 1px solid var(--line);
 }
 
+/* Home */
+:root[data-theme='dark'] .lp {
+  background: var(--surface);
+}
+:root[data-theme='dark'] .lp-hero {
+  background: linear-gradient(180deg, #0d1930 0%, var(--surface) 90%);
+  border-bottom-color: var(--line);
+}
+:root[data-theme='dark'] .lp-hero__lead {
+  color: var(--muted);
+}
+:root[data-theme='dark'] .lp-search {
+  border-color: var(--line-strong);
+}
+:root[data-theme='dark'] .lp-hero__chips a,
+:root[data-theme='dark'] .lp-cat {
+  border-color: var(--line);
+  color: var(--text);
+}
+:root[data-theme='dark'] .lp-hero__panel {
+  border-color: rgba(138, 166, 255, 0.25);
+  background: linear-gradient(150deg, #152445 0%, #1a3263 55%, #23458f 100%);
+}
+:root[data-theme='dark'] .lp-hero__panel::before {
+  background: rgba(255, 255, 255, 0.05);
+}
+:root[data-theme='dark'] .lp-trust {
+  border-bottom-color: var(--line);
+}
+:root[data-theme='dark'] .lp-section--tint {
+  background: var(--paper);
+}
+:root[data-theme='dark'] .lp-float,
+:root[data-theme='dark'] .lp-preview,
+:root[data-theme='dark'] .lp-step,
+:root[data-theme='dark'] .lp-studio {
+  background: var(--surface);
+}
+:root[data-theme='dark'] .lp-cat__icon,
+:root[data-theme='dark'] .lp-float__icon--green,
+:root[data-theme='dark'] .lp-float__icon--lime {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+:root[data-theme='dark'] .lp-cat__icon--indigo,
+:root[data-theme='dark'] .lp-cat__icon--violet {
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+}
+:root[data-theme='dark'] .lp-cat__icon--green {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+:root[data-theme='dark'] .lp-cat__icon--amber {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+:root[data-theme='dark'] .lp-cat__icon--sky {
+  background: rgba(14, 165, 233, 0.16);
+  color: #7dd3fc;
+}
+:root[data-theme='dark'] .lp-cat__icon--slate {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+:root[data-theme='dark'] .lp-studio__bars span {
+  background: rgba(138, 166, 255, 0.25);
+}
+:root[data-theme='dark'] .lp-studio__bars span:nth-last-child(2) {
+  background: var(--primary);
+}
+:root[data-theme='dark'] .lp-studio__bars span:last-child {
+  background: rgba(138, 166, 255, 0.55);
+}
+:root[data-theme='dark'] .lp-teach {
+  background: linear-gradient(140deg, #0b1630 0%, #14294f 60%, #1b3a7a 100%);
+}
+
+/* Cards, panels and small controls */
+:root[data-theme='dark'] .course-card,
+:root[data-theme='dark'] .panel,
+:root[data-theme='dark'] .cat-filters,
+:root[data-theme='dark'] .curriculum,
+:root[data-theme='dark'] .learn-side,
+:root[data-theme='dark'] .notes-panel,
+:root[data-theme='dark'] .quiz-card,
+:root[data-theme='dark'] .purchase-card,
+:root[data-theme='dark'] .course-detail__hero,
+:root[data-theme='dark'] .continue-card__media,
+:root[data-theme='dark'] .course-card__thumb,
+:root[data-theme='dark'] .studio-row__thumb,
+:root[data-theme='dark'] .thumb-editor__preview {
+  background: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .course-card__category {
+  background: rgba(11, 17, 32, 0.88);
+  color: #fff;
+}
+:root[data-theme='dark'] .course-card__free {
+  background: #b7e24b;
+  color: #273c0a;
+}
+:root[data-theme='dark'] .pill--outline,
+:root[data-theme='dark'] .status-badge--soft,
+:root[data-theme='dark'] .curriculum-row.is-locked .curriculum-row__mark,
+:root[data-theme='dark'] .lesson-row__mark,
+:root[data-theme='dark'] .outcome-row__num {
+  background: rgba(226, 232, 240, 0.08);
+  color: var(--muted);
+}
+:root[data-theme='dark'] .pill--draft,
+:root[data-theme='dark'] .status-badge--draft {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+:root[data-theme='dark'] .status-badge--published {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
+}
+:root[data-theme='dark'] .progress {
+  background: rgba(226, 232, 240, 0.12);
+}
 :root[data-theme='dark'] .skeleton {
-  background: linear-gradient(90deg, #172a23 25%, #213830 50%, #172a23 75%);
+  background: linear-gradient(90deg, #16213a 25%, #1d2b49 50%, #16213a 75%);
   background-size: 200% 100%;
 }
-
-:root[data-theme='dark'] .bar-col.is-zero .bar-col__fill {
-  background: rgba(232, 244, 236, 0.12);
+:root[data-theme='dark'] .outcomes,
+:root[data-theme='dark'] .mini-empty,
+:root[data-theme='dark'] .demo-box,
+:root[data-theme='dark'] .lesson-editor,
+:root[data-theme='dark'] .editor-question,
+:root[data-theme='dark'] .coupon-row,
+:root[data-theme='dark'] .purchase-card__demo,
+:root[data-theme='dark'] .studio-empty__step,
+:root[data-theme='dark'] .quiz-result {
+  background: var(--surface-soft);
+  border-color: var(--line);
 }
-
-/* Forms */
+:root[data-theme='dark'] .notice--info {
+  border-color: rgba(91, 132, 255, 0.28);
+  background: rgba(91, 132, 255, 0.12);
+  color: #c7d7ff;
+}
+:root[data-theme='dark'] .inline-error,
+:root[data-theme='dark'] .form-alert {
+  border-color: rgba(248, 113, 113, 0.3);
+  color: #fca5a5;
+}
+:root[data-theme='dark'] .btn--dark,
+:root[data-theme='dark'] .btn--lime {
+  background: var(--primary);
+  color: #fff;
+}
+:root[data-theme='dark'] .btn--dark:hover:not(:disabled),
+:root[data-theme='dark'] .btn--lime:hover:not(:disabled) {
+  background: #4a75f5;
+}
+:root[data-theme='dark'] .btn--soft {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+:root[data-theme='dark'] .btn--done {
+  background: var(--success-soft);
+  color: #86efac;
+}
+:root[data-theme='dark'] .btn--on-dark {
+  background: transparent;
+  color: #fff;
+}
+:root[data-theme='dark'] .btn--on-dark:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+:root[data-theme='dark'] .lp-teach .btn--lime {
+  background: #b7e24b;
+  color: #1a2a08;
+}
+:root[data-theme='dark'] .eyebrow--on-dark,
+:root[data-theme='dark'] .eyebrow--lime {
+  color: #b7e24b;
+}
+:root[data-theme='dark'] .cat-search,
+:root[data-theme='dark'] .lp-search,
+:root[data-theme='dark'] .select-field select,
+:root[data-theme='dark'] .role-option,
+:root[data-theme='dark'] .outcome-row input,
+:root[data-theme='dark'] .editor-option-row input[type='text'],
+:root[data-theme='dark'] .price-input,
+:root[data-theme='dark'] .upload-trigger {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
 :root[data-theme='dark'] .field input,
 :root[data-theme='dark'] .field select,
 :root[data-theme='dark'] .field textarea,
-:root[data-theme='dark'] .input,
-:root[data-theme='dark'] .outcome-row input,
-:root[data-theme='dark'] .price-input,
-:root[data-theme='dark'] .role-option {
-  background-color: #0f1c17;
+:root[data-theme='dark'] .input {
+  background: #0e1729;
+  border-color: var(--line-strong);
   color: var(--ink);
 }
-
-:root[data-theme='dark'] .role-option.is-active {
-  background: rgba(216, 243, 107, 0.16);
-  box-shadow: inset 0 0 0 1px var(--ink);
+:root[data-theme='dark'] .field input:focus,
+:root[data-theme='dark'] .field select:focus,
+:root[data-theme='dark'] .field textarea:focus,
+:root[data-theme='dark'] .input:focus {
+  border-color: var(--primary);
 }
-
-:root[data-theme='dark'] .field select,
-:root[data-theme='dark'] .select-field select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239bb0a6' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-size: 12px 12px;
+:root[data-theme='dark'] .field label,
+:root[data-theme='dark'] .field-label,
+:root[data-theme='dark'] .field-foot {
+  color: #cbd5e1;
 }
-
 :root[data-theme='dark'] .field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
   background-position: right 14px center;
 }
-
-:root[data-theme='dark'] .field input::placeholder,
-:root[data-theme='dark'] .field textarea::placeholder,
-:root[data-theme='dark'] .input::placeholder,
-:root[data-theme='dark'] .hero__search input::placeholder,
-:root[data-theme='dark'] .catalog-search input::placeholder {
-  color: var(--muted-2);
+:root[data-theme='dark'] .select-field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
 }
 
-:root[data-theme='dark'] .demo-box,
-:root[data-theme='dark'] .curriculum-row:hover,
-:root[data-theme='dark'] .lesson-row:hover:not(:disabled),
-:root[data-theme='dark'] .lesson-row__mark,
-:root[data-theme='dark'] .curriculum-row__mark {
+/* Workspace, dashboards and analytics */
+:root[data-theme='dark'] .ws-side,
+:root[data-theme='dark'] .ws-top {
+  background: var(--surface);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .ws-link {
+  color: var(--muted);
+}
+:root[data-theme='dark'] .ws-link:hover {
   background: var(--surface-soft);
+  color: var(--ink);
 }
-
-:root[data-theme='dark'] .lesson-row.is-active {
-  border-color: rgba(216, 243, 107, 0.4);
-  background: rgba(216, 243, 107, 0.14);
+:root[data-theme='dark'] .ws-link.is-active {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
 }
-
-:root[data-theme='dark'] .lesson-row.is-active .lesson-row__mark {
-  background: var(--lime);
-  color: #10201b;
+:root[data-theme='dark'] .stat-card {
+  background: var(--surface);
+  border-color: var(--line);
 }
-
-:root[data-theme='dark'] .complete-banner {
-  border-color: rgba(216, 243, 107, 0.4);
-  background: rgba(216, 243, 107, 0.12);
+:root[data-theme='dark'] .stat-card--sky .stat-card__icon {
+  background: var(--success-soft);
+  color: #86efac;
 }
-
-:root[data-theme='dark'] .complete-banner svg {
-  color: var(--lime);
+:root[data-theme='dark'] .stat-card--peach .stat-card__icon {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
 }
-
-/* Copy and notices */
+:root[data-theme='dark'] .stat-card--sand .stat-card__icon {
+  background: rgba(139, 92, 246, 0.18);
+  color: #c4b5fd;
+}
+:root[data-theme='dark'] .bar-col__fill {
+  background: rgba(138, 166, 255, 0.22);
+}
+:root[data-theme='dark'] .bar-col:last-child .bar-col__fill,
+:root[data-theme='dark'] .bar-col:hover .bar-col__fill {
+  background: linear-gradient(180deg, #7c9cff, var(--primary));
+}
+:root[data-theme='dark'] .bar-col.is-zero .bar-col__fill {
+  background: rgba(226, 232, 240, 0.1);
+}
+:root[data-theme='dark'] .page-head p,
+:root[data-theme='dark'] .section-head p,
+:root[data-theme='dark'] .stat-card__label,
+:root[data-theme='dark'] .stat-card small,
+:root[data-theme='dark'] .recent-item__who span,
+:root[data-theme='dark'] .recent-item__meta,
+:root[data-theme='dark'] .data-table td,
 :root[data-theme='dark'] .outcomes li,
 :root[data-theme='dark'] .prose,
+:root[data-theme='dark'] .curriculum-row__text strong,
+:root[data-theme='dark'] .curriculum-row.is-locked .curriculum-row__text strong,
+:root[data-theme='dark'] .educator-card p,
 :root[data-theme='dark'] .purchase-card__includes li,
-:root[data-theme='dark'] .preview-modal__desc {
+:root[data-theme='dark'] .lesson-row,
+:root[data-theme='dark'] .learn-nav-btn,
+:root[data-theme='dark'] .extra-card__body,
+:root[data-theme='dark'] .quiz-option,
+:root[data-theme='dark'] .account-preview__bio,
+:root[data-theme='dark'] .confirm-dialog p,
+:root[data-theme='dark'] .checkout__rows > div,
+:root[data-theme='dark'] .lp-hero__lead {
   color: var(--text);
 }
-
-:root[data-theme='dark'] .educator-card__role,
-:root[data-theme='dark'] .continue-card__category {
-  color: var(--orange);
+:root[data-theme='dark'] .course-detail-page {
+  background: var(--surface);
 }
-
-:root[data-theme='dark'] .purchase-card__demo,
-:root[data-theme='dark'] .editor-side__warn {
-  background: rgba(244, 227, 188, 0.14);
-  color: #f0d9a4;
+:root[data-theme='dark'] .analytics-page,
+:root[data-theme='dark'] .account-page,
+:root[data-theme='dark'] .editor-page,
+:root[data-theme='dark'] .certificate-page {
+  background: var(--paper);
 }
-
-:root[data-theme='dark'] .notice--info {
-  background: rgba(62, 99, 221, 0.16);
-  color: #cfe4f7;
+:root[data-theme='dark'] .certificate-sheet__inner {
+  border-color: var(--line);
+  background: linear-gradient(180deg, #131d33 0%, #0e1729 100%);
 }
-
-:root[data-theme='dark'] .notice code,
-:root[data-theme='dark'] .empty-card code,
-:root[data-theme='dark'] .demo-box code {
-  background: rgba(232, 244, 236, 0.12);
+:root[data-theme='dark'] .certificate-sheet .logo-mark .logo-mark__f {
+  fill: #fff;
 }
-
-:root[data-theme='dark'] .inline-error,
-:root[data-theme='dark'] .form-alert {
-  color: #ffb4a2;
-}
-
 :root[data-theme='dark'] .not-found__code {
-  color: rgba(232, 244, 236, 0.1);
+  color: rgba(138, 166, 255, 0.12);
 }
-
+:root[data-theme='dark'] .role-option.is-active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+:root[data-theme='dark'] .auth-aside {
+  background: linear-gradient(150deg, #0a1226 0%, #12244a 55%, #1b3a7a 100%);
+}
+:root[data-theme='dark'] .auth-card__head p a {
+  color: var(--primary-dark);
+}
+:root[data-theme='dark'] .lp-preview__categories {
+  background: rgba(11, 17, 32, 0.9);
+}
 :root[data-theme='dark'] .switch {
-  background: rgba(232, 244, 236, 0.25);
+  background: rgba(226, 232, 240, 0.22);
 }
-
 :root[data-theme='dark'] .switch-row input:checked + .switch {
-  background: var(--lime);
+  background: var(--primary);
 }
-
-:root[data-theme='dark'] .switch::after {
-  background: #0e1c17;
+:root[data-theme='dark'] .purchase-card__flag {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
 }
-
-:root[data-theme='dark'] .switch-row input:checked + .switch::after {
-  background: #10201b;
+:root[data-theme='dark'] .purchase-card__flag--success {
+  background: rgba(34, 197, 94, 0.16);
+  color: #86efac;
 }
-
+:root[data-theme='dark'] .lesson-row.is-active {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+}
+:root[data-theme='dark'] .lesson-row.is-active .lesson-row__mark {
+  background: var(--primary);
+  color: #fff;
+}
+:root[data-theme='dark'] .lesson-row.is-active .lesson-row__text strong,
+:root[data-theme='dark'] .lesson-row.is-active .lesson-row__text small {
+  color: var(--primary-dark);
+}
+:root[data-theme='dark'] .complete-banner {
+  border-color: rgba(183, 226, 75, 0.3);
+  background: rgba(183, 226, 75, 0.12);
+}
+:root[data-theme='dark'] .complete-banner strong,
+:root[data-theme='dark'] .complete-banner p {
+  color: #d9f99d;
+}
+:root[data-theme='dark'] .toast {
+  background: #1b2942;
+  border-color: var(--line);
+}
 :root[data-theme='dark'] .modal-backdrop {
-  background: rgba(3, 8, 6, 0.7);
+  background: rgba(2, 6, 16, 0.72);
 }
