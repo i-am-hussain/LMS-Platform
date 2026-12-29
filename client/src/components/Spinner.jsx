@@ -1,6 +1,15 @@
+const SIZES = {
+  md: 'size-7 border-[3px]',
+  lg: 'size-10 border-[3px]',
+};
+
 export function Spinner({ size = 'md', label = 'Loading' }) {
   return (
-    <span className={`spinner spinner--${size}`} role="status" aria-label={label}>
+    <span
+      className={`inline-block animate-[spin_0.75s_linear_infinite] rounded-full border-line border-t-primary ${SIZES[size] || SIZES.md}`}
+      role="status"
+      aria-label={label}
+    >
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -8,7 +17,7 @@ export function Spinner({ size = 'md', label = 'Loading' }) {
 
 export function PageLoader({ label = 'Loading…' }) {
   return (
-    <div className="page-loader">
+    <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3.5 px-5 py-10 text-[0.86rem] text-muted">
       <Spinner size="lg" label={label} />
       <p>{label}</p>
     </div>
@@ -17,15 +26,18 @@ export function PageLoader({ label = 'Loading…' }) {
 
 export function CardSkeletons({ count = 6 }) {
   return (
-    <div className="course-grid" aria-hidden="true">
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       {Array.from({ length: count }).map((_, index) => (
-        <div className="course-card course-card--skeleton" key={index}>
-          <div className="skeleton skeleton--thumb" />
-          <div className="course-card__body">
-            <div className="skeleton skeleton--line skeleton--short" />
-            <div className="skeleton skeleton--line skeleton--title" />
-            <div className="skeleton skeleton--line" />
-            <div className="skeleton skeleton--line skeleton--short" />
+        <div
+          className="flex animate-pulse flex-col overflow-hidden rounded-[14px] border border-line bg-surface p-2.5"
+          key={index}
+        >
+          <div className="aspect-video w-full rounded-[9px] bg-line" />
+          <div className="flex flex-col gap-2.5 px-1 pb-1 pt-3">
+            <div className="h-3 w-2/5 rounded-md bg-line" />
+            <div className="h-5 w-5/6 rounded-md bg-line" />
+            <div className="h-3 w-full rounded-md bg-line" />
+            <div className="h-3 w-1/2 rounded-md bg-line" />
           </div>
         </div>
       ))}

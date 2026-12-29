@@ -2,22 +2,13 @@
 
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
+@import './styles/tokens.css' layer(base);
 
-@import './styles/base.css' layer(base);
-@import './styles/layout.css' layer(components);
-@import './styles/home.css' layer(components);
-@import './styles/catalog-auth.css' layer(components);
-@import './styles/course.css' layer(components);
-@import './styles/learning.css' layer(components);
-@import './styles/studio.css' layer(components);
-@import './styles/editor.css' layer(components);
-@import './styles/account.css' layer(components);
-@import './styles/extras.css' layer(components);
-@import './styles/redesign.css' layer(components);
-@import './styles/theme.css' layer(components);
+/* Dark mode follows the data-theme attribute set by ThemeContext. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Forma design tokens exposed as Tailwind utilities.
-   Inline values point at the CSS variables, so dark mode keeps working. */
+   Inline values point at the CSS variables, so light and dark themes both work. */
 @theme inline {
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
@@ -31,6 +22,11 @@
   --color-lime-strong: var(--lime-strong);
   --color-lime-soft: var(--lime-soft);
   --color-orange: var(--orange);
+  --color-peach: var(--peach);
+  --color-sky: var(--sky);
+  --color-sand: var(--sand);
+  --color-mint: var(--mint);
+  --color-amber-soft: var(--amber-soft);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-muted-2: var(--muted-2);
@@ -41,7 +37,288 @@
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-star: #f5a524;
   --font-sans: var(--font-body);
   --font-heading: var(--font-display);
+  --font-serif: var(--font-serif);
   --breakpoint-xs: 480px;
+}
+
+/* Reusable building blocks built from Tailwind utilities.
+   Page layout, spacing and breakpoints live in the JSX as utility classes. */
+@layer components {
+  .wrap {
+    @apply mx-auto w-[min(1180px,calc(100%-40px))] max-sm:w-[calc(100%-28px)];
+  }
+
+  .eyebrow {
+    @apply mb-2.5 inline-flex items-center gap-[7px] font-sans text-[0.7rem] font-bold uppercase leading-[1.4] tracking-[0.09em] text-primary-dark before:h-0.5 before:w-[18px] before:rounded-sm before:bg-current before:content-[''];
+  }
+
+  .eyebrow-light {
+    @apply mb-2.5 inline-flex items-center gap-[7px] font-sans text-[0.7rem] font-bold uppercase leading-[1.4] tracking-[0.09em] text-lime before:h-0.5 before:w-[18px] before:rounded-sm before:bg-current before:content-[''];
+  }
+
+  .page-head {
+    @apply mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between;
+  }
+  .page-head h1 {
+    @apply mb-1.5 font-heading text-[clamp(1.7rem,4vw,2.25rem)] font-extrabold leading-[1.12] tracking-[-0.035em] text-ink;
+  }
+  .page-head p {
+    @apply text-[0.9rem] text-muted;
+  }
+
+  .section-head {
+    @apply mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between;
+  }
+  .section-head h2 {
+    @apply font-heading text-[clamp(1.3rem,2.4vw,1.6rem)] font-bold leading-tight tracking-[-0.03em] text-ink;
+  }
+
+  .panel {
+    @apply min-w-0 rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-sm)] sm:p-6;
+  }
+  .panel-head {
+    @apply mb-4 flex flex-wrap items-start justify-between gap-3;
+  }
+  .panel-head h2 {
+    @apply font-heading text-[1.2rem] font-bold leading-tight tracking-[-0.025em] text-ink;
+  }
+  .panel-hint {
+    @apply text-[0.72rem] text-muted;
+  }
+
+  /* ---------- Buttons and links ---------- */
+  .btn {
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[10px] border border-transparent px-5 py-[11px] font-sans text-[0.88rem] font-semibold leading-[1.2] no-underline transition duration-150 hover:-translate-y-px active:translate-y-0 disabled:pointer-events-none disabled:opacity-45 disabled:shadow-none;
+  }
+  .btn-primary {
+    @apply bg-primary text-white shadow-[0_6px_16px_rgba(37,87,232,0.22)] hover:bg-primary-dark dark:hover:bg-[#4a75f5];
+  }
+  .btn-ghost {
+    @apply border-line-strong bg-surface text-ink hover:border-muted-2 hover:bg-surface-soft;
+  }
+  .btn-soft {
+    @apply bg-primary-soft text-primary-dark hover:brightness-[0.97];
+  }
+  .btn-danger {
+    @apply bg-danger text-white hover:brightness-90;
+  }
+  .btn-done {
+    @apply border border-success/30 bg-success-soft text-success;
+  }
+  .btn-on-dark {
+    @apply border-white/30 bg-transparent text-white hover:border-white/60 hover:bg-white/10;
+  }
+  .btn-sm {
+    @apply rounded-[9px] px-3.5 py-2 text-[0.8rem];
+  }
+  .btn-lg {
+    @apply rounded-[11px] px-[22px] py-[13px] text-[0.94rem];
+  }
+  .btn-block {
+    @apply w-full;
+  }
+
+  .icon-btn {
+    @apply inline-grid size-9 flex-none cursor-pointer place-items-center rounded-[9px] border border-line bg-transparent text-muted no-underline transition-colors hover:border-line-strong hover:bg-surface-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-30;
+  }
+  .icon-btn-danger {
+    @apply hover:border-danger/30 hover:bg-danger-soft hover:text-danger;
+  }
+  .link-btn {
+    @apply inline-flex cursor-pointer items-center gap-1.5 border-0 bg-transparent p-0 font-sans text-[0.78rem] font-semibold text-primary-dark hover:underline hover:underline-offset-[3px];
+  }
+  .text-link {
+    @apply inline-flex flex-none items-center gap-1.5 font-sans text-[0.83rem] font-semibold text-primary-dark hover:text-primary;
+  }
+  .back-link {
+    @apply mb-3.5 inline-flex w-fit items-center gap-[7px] py-1 font-sans text-[0.82rem] font-semibold text-muted no-underline hover:text-primary-dark;
+  }
+
+  /* ---------- Badges ---------- */
+  .pill {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-[5px] font-sans text-[0.68rem] font-bold leading-[1.2] no-underline;
+  }
+  .pill-lime {
+    @apply bg-lime-soft text-[#3f6212] dark:text-[#bef264];
+  }
+  .pill-outline {
+    @apply border border-line bg-surface-soft text-muted;
+  }
+  .pill-draft {
+    @apply bg-amber-soft text-[#b45309] dark:text-[#fcd34d];
+  }
+  .pill-tiny {
+    @apply px-2 py-[3px] text-[0.62rem];
+  }
+  .status-badge {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 font-sans text-[0.65rem] font-semibold leading-[1.3];
+  }
+  .status-badge-published {
+    @apply bg-success-soft text-[#15803d] dark:text-[#86efac];
+  }
+  .status-badge-draft {
+    @apply bg-amber-soft text-[#b45309] dark:text-[#fcd34d];
+  }
+  .status-badge-soft {
+    @apply bg-surface-soft text-muted;
+  }
+  .role-chip {
+    @apply inline-flex self-start rounded-full bg-primary-soft px-2.5 py-0.5 font-sans text-[0.62rem] font-bold uppercase tracking-[0.05em] text-primary-dark;
+  }
+
+  /* ---------- Forms ---------- */
+  .form-row {
+    @apply grid grid-cols-1 gap-3.5 sm:grid-cols-2;
+  }
+  .field {
+    @apply flex min-w-0 flex-col gap-[7px];
+  }
+  .field > label,
+  .field-label {
+    @apply flex items-center justify-between gap-2 font-sans text-[0.78rem] font-semibold text-ink;
+  }
+  .field input,
+  .field select,
+  .field textarea,
+  .input {
+    @apply w-full rounded-[9px] border border-line-strong bg-surface px-[13px] py-[11px] font-sans text-[0.9rem] leading-normal text-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted-2 focus:border-primary focus:ring-[3px] focus:ring-primary/15;
+  }
+  .field textarea {
+    @apply min-h-[92px] resize-y leading-[1.6];
+  }
+  .field select {
+    @apply cursor-pointer appearance-none bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+  }
+  .input-sm {
+    @apply px-3 py-2 text-[0.82rem];
+  }
+  .label-hint {
+    @apply text-[0.65rem] font-medium tracking-[0.04em] text-muted-2;
+  }
+  .field-foot {
+    @apply flex justify-between gap-3 text-[0.75rem] text-muted;
+  }
+  .hint {
+    @apply m-0 text-[0.78rem] leading-[1.5] text-muted;
+  }
+  .form-alert {
+    @apply mb-4 flex items-start gap-2.5 rounded-[10px] border border-danger/25 bg-danger-soft px-3.5 py-3 font-sans text-[0.84rem] leading-[1.5] text-danger;
+  }
+  .form-alert svg {
+    @apply mt-0.5 flex-none;
+  }
+
+  /* ---------- Feedback ---------- */
+  .progress {
+    @apply relative h-[7px] overflow-hidden rounded-full bg-line;
+  }
+  .progress > span {
+    @apply block h-full rounded-full bg-primary transition-[width] duration-300;
+  }
+  .progress-sm {
+    @apply h-[5px];
+  }
+
+  .empty-card {
+    @apply flex flex-col items-center gap-2.5 rounded-2xl border border-dashed border-line-strong bg-surface px-5 py-10 text-center sm:px-8 sm:py-12;
+  }
+  .empty-card h2,
+  .empty-card h3 {
+    @apply font-heading text-[1.5rem] font-bold leading-tight tracking-[-0.03em] text-ink;
+  }
+  .empty-card p {
+    @apply max-w-[560px] text-[0.88rem] leading-[1.6] text-muted;
+  }
+  .empty-icon {
+    @apply grid size-[52px] flex-none place-items-center rounded-[14px] bg-primary-soft text-primary;
+  }
+  .mini-empty {
+    @apply flex items-start gap-2.5 rounded-xl border border-line bg-surface-soft p-4 font-sans text-[0.82rem] leading-[1.6] text-muted;
+  }
+  .mini-empty svg {
+    @apply mt-0.5 flex-none;
+  }
+  .inline-error {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-5 rounded-xl border border-danger/25 bg-danger-soft px-5 py-4 font-sans text-danger;
+  }
+  .inline-error strong {
+    @apply mb-0.5 block font-heading text-[0.98rem] font-bold;
+  }
+  .inline-error p {
+    @apply text-[0.86rem];
+  }
+  .notice {
+    @apply flex items-start gap-2.5 rounded-[10px] p-3 font-sans text-[0.8rem] leading-[1.55];
+  }
+  .notice svg {
+    @apply mt-0.5 flex-none;
+  }
+  .notice-info {
+    @apply border border-primary/15 bg-primary-soft text-primary-dark;
+  }
+
+  /* ---------- Stats and tables ---------- */
+  .stat-grid {
+    @apply grid grid-cols-1 gap-3.5 xs:grid-cols-2 lg:grid-cols-4;
+  }
+  .stat-card {
+    @apply flex min-w-0 items-start gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-5;
+  }
+  .stat-card strong {
+    @apply block font-heading text-[1.5rem] font-bold leading-tight tracking-[-0.03em] text-ink;
+  }
+  .stat-card small {
+    @apply block text-[0.72rem] leading-[1.45] text-muted;
+  }
+  .stat-label {
+    @apply block text-[0.72rem] font-medium text-muted;
+  }
+  .stat-icon {
+    @apply grid size-10 flex-none place-items-center rounded-xl;
+  }
+
+  .table-wrap {
+    @apply overflow-x-auto rounded-xl border border-line bg-surface;
+  }
+  .data-table {
+    @apply w-full min-w-[620px] border-collapse text-left font-sans text-[0.82rem];
+  }
+  .data-table th {
+    @apply whitespace-nowrap border-b border-line bg-surface-soft px-4 py-3 text-[0.66rem] font-bold uppercase tracking-[0.06em] text-muted;
+  }
+  .data-table td {
+    @apply border-b border-line-2 px-4 py-3 align-middle text-text;
+  }
+  .data-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  /* ---------- Avatars ---------- */
+  .avatar {
+    @apply inline-flex flex-none items-center justify-center overflow-hidden rounded-full bg-primary-soft font-sans font-bold leading-none tracking-[-0.02em] text-primary-dark object-cover;
+  }
+  .avatar-xs { @apply size-[26px] text-[0.62rem]; }
+  .avatar-sm { @apply size-9 text-[0.74rem]; }
+  .avatar-md { @apply size-11 text-[0.85rem]; }
+  .avatar-lg { @apply size-14 text-[1rem]; }
+  .avatar-xl { @apply size-[84px] text-[1.4rem]; }
+
+  .avatar-c0 { @apply bg-[#e3ecff] text-[#1c44c4] dark:bg-[#1f2f5a] dark:text-[#a9c1ff]; }
+  .avatar-c1 { @apply bg-[#ffe4d3] text-[#9a3412] dark:bg-[#3b2618] dark:text-[#fdba74]; }
+  .avatar-c2 { @apply bg-[#dbeafe] text-[#1d4ed8] dark:bg-[#1a2c52] dark:text-[#93c5fd]; }
+  .avatar-c3 { @apply bg-[#fef3c7] text-[#854d0e] dark:bg-[#3a321a] dark:text-[#fcd34d]; }
+  .avatar-c4 { @apply bg-[#d9f2e6] text-[#166534] dark:bg-[#143026] dark:text-[#86efac]; }
+  .avatar-c5 { @apply bg-[#ede5ff] text-[#5b21b6] dark:bg-[#2a2148] dark:text-[#c4b5fd]; }
+
+  .avatar-stack {
+    @apply flex pl-2;
+  }
+  .avatar-stack .avatar {
+    @apply -ml-2 border-2 border-surface;
+  }
 }
