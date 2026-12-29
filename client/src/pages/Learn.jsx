@@ -178,19 +178,19 @@ export default function Learn() {
 
   if (error) {
     return (
-      <div className="container state-box">
-        <span className="empty-card__icon">
+      <div className="wrap flex flex-col items-center gap-2.5 py-16 pb-20 text-center">
+        <span className="empty-icon">
           <Lock size={25} aria-hidden="true" />
         </span>
-        <h1>This lesson is not available.</h1>
-        <p>{error}</p>
-        <div className="state-box__actions">
-          <Link to={`/courses/${courseId}`} className="btn btn--dark">
+        <h1 className="font-heading text-[clamp(1.7rem,4vw,2.3rem)] font-extrabold text-ink">This lesson is not available.</h1>
+        <p className="max-w-[520px] text-[0.9rem] text-muted">{error}</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2.5 max-sm:w-full max-sm:flex-col">
+          <Link to={`/courses/${courseId}`} className="btn btn-primary">
             Back to course
           </Link>
           <button
             type="button"
-            className="btn btn--ghost"
+            className="btn btn-ghost"
             onClick={() => setReloadKey((key) => key + 1)}
           >
             Try again
@@ -331,29 +331,31 @@ export default function Learn() {
     }
   };
 
+  const isDone = completedSet.has(activeId);
+  const navBtn =
+    "flex min-w-0 max-w-[48%] items-center gap-2.5 rounded-xl border border-line bg-surface px-2.5 py-2.5 text-left text-ink no-underline transition-colors hover:border-line-strong hover:bg-surface-soft sm:max-w-[300px] sm:px-4";
+
   return (
-    <div className="learn-page">
-      <div className="container learn__layout">
-        <div className="learn__main">
-          <div className="learn__top" ref={playerTopRef}>
+    <div className="bg-paper pb-12 pt-4">
+      <div className="wrap grid grid-cols-1 items-start gap-6 min-[1024px]:grid-cols-[minmax(0,1fr)_340px] min-[1024px]:gap-7">
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2" ref={playerTopRef}>
             <Link
               to={
                 isOwner && !isEnrolled
                   ? `/educator/courses/${course._id}/edit`
                   : `/courses/${course._id}`
               }
-              className="back-link"
+              className="back-link mb-0"
             >
               <ArrowLeft size={16} aria-hidden="true" />
-              {isOwner && !isEnrolled
-                ? "Back to course editor"
-                : "Course details"}
+              {isOwner && !isEnrolled ? "Back to course editor" : "Course details"}
             </Link>
-            <span className="learn__course-name">{course.title}</span>
+            <span className="max-w-full truncate text-[0.8rem] font-semibold text-muted">{course.title}</span>
           </div>
 
           {isOwner && !isEnrolled && (
-            <div className="notice notice--info">
+            <div className="notice notice-info mb-4">
               <Info size={18} aria-hidden="true" />
               <span>
                 Preview mode: you are the educator for this course, so progress
@@ -364,7 +366,7 @@ export default function Learn() {
 
           {activeLesson ? (
             <>
-              <div className="learn__player" ref={playerRef}>
+              <div className="mb-5" ref={playerRef}>
                 <VideoPlayer
                   videoUrl={activeLesson.videoUrl}
                   title={activeLesson.title || `Lesson ${activeOrder + 1}`}
@@ -372,49 +374,46 @@ export default function Learn() {
                 />
               </div>
 
-              <div className="learn__info">
-                <div className="learn__info-text">
-                  <span className="eyebrow">
+              <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <span className="eyebrow mb-1.5 flex-wrap">
                     Lesson {activeOrder + 1} of {totalLessons}
-                    <span className="meta-dot" aria-hidden="true" />
-                    <Clock3 size={13} aria-hidden="true" />{" "}
-                    {formatDuration(activeLesson.duration)}
+                    <span className="size-[3px] rounded-full bg-current opacity-55" aria-hidden="true" />
+                    <Clock3 size={13} aria-hidden="true" /> {formatDuration(activeLesson.duration)}
                   </span>
-                  <h1>{activeLesson.title || `Lesson ${activeOrder + 1}`}</h1>
+                  <h1 className="break-words font-heading text-[clamp(1.4rem,3vw,1.9rem)] font-extrabold leading-tight tracking-[-0.03em] text-ink">
+                    {activeLesson.title || `Lesson ${activeOrder + 1}`}
+                  </h1>
                   {activeLesson.description && (
-                    <p>{activeLesson.description}</p>
+                    <p className="mt-2 text-[0.9rem] leading-[1.6] text-muted">{activeLesson.description}</p>
                   )}
                 </div>
 
                 {isEnrolled && (
                   <button
                     type="button"
-                    className={`btn ${completedSet.has(activeId) ? "btn--done" : "btn--dark"} btn--complete`}
+                    className={`btn flex-none max-sm:w-full ${isDone ? "btn-done" : "btn-primary"}`}
                     onClick={toggleComplete}
                     disabled={saving}
-                    aria-pressed={completedSet.has(activeId)}
+                    aria-pressed={isDone}
                   >
-                    {completedSet.has(activeId) ? (
+                    {isDone ? (
                       <CheckCircle2 size={19} aria-hidden="true" />
                     ) : (
                       <Circle size={19} aria-hidden="true" />
                     )}
-                    {saving
-                      ? "Saving…"
-                      : completedSet.has(activeId)
-                        ? "Completed"
-                        : "Mark as complete"}
+                    {saving ? "Saving…" : isDone ? "Completed" : "Mark as complete"}
                   </button>
                 )}
               </div>
 
               {isEnrolled && (
-                <div className="notes-panel">
-                  <div className="notes-panel__head">
-                    <h3>Notes for this lesson</h3>
+                <div className="mb-5 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-heading text-[1rem] font-bold text-ink">Notes for this lesson</h3>
                     <button
                       type="button"
-                      className={`btn btn--ghost btn--sm`}
+                      className="btn btn-ghost btn-sm"
                       onClick={toggleBookmark}
                       aria-pressed={bookmarked}
                     >
@@ -423,17 +422,18 @@ export default function Learn() {
                     </button>
                   </div>
                   <textarea
-                    className="input"
+                    className="input min-h-[110px]"
+                    rows={4}
                     value={noteText}
                     onChange={(event) => setNoteText(event.target.value)}
                     placeholder="Write your notes for this lesson. Only you can see them."
                     maxLength={5000}
                     aria-label="Lesson notes"
                   />
-                  <div className="extra-form__row">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5">
                     <button
                       type="button"
-                      className="btn btn--dark btn--sm"
+                      className="btn btn-primary btn-sm"
                       onClick={saveNote}
                       disabled={noteSaving}
                     >
@@ -444,17 +444,17 @@ export default function Learn() {
                 </div>
               )}
 
-              <div className="learn__nav">
+              <div className="mb-5 flex items-center justify-between gap-3">
                 {previousLesson ? (
                   <button
                     type="button"
-                    className="learn-nav-btn"
+                    className={navBtn}
                     onClick={() => selectLesson(previousLesson._id)}
                   >
-                    <ArrowLeft size={17} aria-hidden="true" />
-                    <span>
-                      <small>Previous lesson</small>
-                      <strong>{previousLesson.title || "Previous"}</strong>
+                    <ArrowLeft size={17} aria-hidden="true" className="flex-none" />
+                    <span className="min-w-0">
+                      <small className="block text-[0.64rem] font-semibold uppercase tracking-[0.06em] text-muted">Previous lesson</small>
+                      <strong className="block truncate text-[0.8rem] font-semibold text-ink">{previousLesson.title || "Previous"}</strong>
                     </span>
                   </button>
                 ) : (
@@ -463,21 +463,20 @@ export default function Learn() {
                 {nextLesson ? (
                   <button
                     type="button"
-                    className="learn-nav-btn learn-nav-btn--next"
+                    className={`${navBtn} ml-auto text-right`}
                     onClick={() => selectLesson(nextLesson._id)}
                   >
-                    <span>
-                      <small>Next lesson</small>
-                      <strong>{nextLesson.title || "Next"}</strong>
+                    <span className="min-w-0">
+                      <small className="block text-[0.64rem] font-semibold uppercase tracking-[0.06em] text-muted">Next lesson</small>
+                      <strong className="block truncate text-[0.8rem] font-semibold text-ink">{nextLesson.title || "Next"}</strong>
                     </span>
-                    <ArrowRight size={17} aria-hidden="true" />
+                    <ArrowRight size={17} aria-hidden="true" className="flex-none" />
                   </button>
                 ) : (
                   isEnrolled &&
                   progress === 100 && (
-                    <Link to="/dashboard" className="btn btn--dark btn--sm">
-                      Back to my learning{" "}
-                      <ArrowRight size={16} aria-hidden="true" />
+                    <Link to="/dashboard" className="btn btn-primary btn-sm">
+                      Back to my learning <ArrowRight size={16} aria-hidden="true" />
                     </Link>
                   )
                 )}
@@ -485,7 +484,7 @@ export default function Learn() {
             </>
           ) : (
             <div className="empty-card">
-              <span className="empty-card__icon">
+              <span className="empty-icon">
                 <PlayCircle size={26} aria-hidden="true" />
               </span>
               <h3>No lessons are ready to play.</h3>
@@ -495,10 +494,7 @@ export default function Learn() {
                   : "The educator has not added a playable lesson yet."}
               </p>
               {isOwner && (
-                <Link
-                  to={`/educator/courses/${course._id}/edit`}
-                  className="btn btn--dark"
-                >
+                <Link to={`/educator/courses/${course._id}/edit`} className="btn btn-primary mt-2">
                   Open course editor
                 </Link>
               )}
@@ -506,17 +502,17 @@ export default function Learn() {
           )}
 
           {isEnrolled && quizData?.quiz && (
-            <section className="quiz-card">
-              <div className="quiz-card__head">
+            <section className="mt-6 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-6">
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <span className="eyebrow">Knowledge check</span>
-                  <h2>{quizData.quiz.title}</h2>
-                  <p>
+                  <h2 className="font-heading text-[1.2rem] font-bold tracking-[-0.02em] text-ink">{quizData.quiz.title}</h2>
+                  <p className="mt-1 text-[0.8rem] text-muted">
                     {quizData.quiz.questions.length} questions · pass mark {quizData.quiz.passPercent}%
                   </p>
                 </div>
                 {quizData.best && (
-                  <span className={`status-badge status-badge--${quizData.best.passed ? "published" : "draft"}`}>
+                  <span className={`status-badge ${quizData.best.passed ? "status-badge-published" : "status-badge-draft"}`}>
                     Best: {quizData.best.percent}% · {quizData.best.passed ? "Passed" : "Not passed"}
                   </span>
                 )}
@@ -524,11 +520,11 @@ export default function Learn() {
 
               {quizResult ? (
                 <>
-                  <div className="quiz-result">
-                    <strong>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-line bg-surface-soft p-3.5">
+                    <strong className="text-[0.9rem] text-ink">
                       {quizResult.attempt.score}/{quizResult.attempt.total} correct ({quizResult.attempt.percent}%)
                     </strong>
-                    <span className={`status-badge status-badge--${quizResult.attempt.passed ? "published" : "draft"}`}>
+                    <span className={`status-badge ${quizResult.attempt.passed ? "status-badge-published" : "status-badge-draft"}`}>
                       {quizResult.attempt.passed ? "Passed" : `Not passed — pass mark ${quizResult.passPercent}%`}
                     </span>
                   </div>
@@ -536,30 +532,32 @@ export default function Learn() {
                     const result = quizResult.review[index];
                     const selected = quizResult.answers[index];
                     return (
-                      <div className="quiz-question" key={question._id}>
-                        <p className="quiz-question__title">{index + 1}. {question.question}</p>
-                        <div className="quiz-options">
-                          {question.options.map((option, optionIndex) => (
-                            <div
-                              key={optionIndex}
-                              className={`quiz-option ${
-                                optionIndex === result.correctIndex
-                                  ? "is-correct"
-                                  : selected === optionIndex
-                                    ? "is-wrong"
-                                    : ""
-                              }`}
-                            >
-                              <span>{option}</span>
-                            </div>
-                          ))}
+                      <div className="mb-4" key={question._id}>
+                        <p className="mb-2.5 text-[0.88rem] font-semibold text-ink">{index + 1}. {question.question}</p>
+                        <div className="flex flex-col gap-2">
+                          {question.options.map((option, optionIndex) => {
+                            const tone =
+                              optionIndex === result.correctIndex
+                                ? "border-success/40 bg-success-soft text-ink"
+                                : selected === optionIndex
+                                  ? "border-danger/40 bg-danger-soft text-ink"
+                                  : "border-line bg-surface text-text";
+                            return (
+                              <div
+                                key={optionIndex}
+                                className={`flex items-start gap-2.5 rounded-[10px] border px-3 py-2.5 text-[0.84rem] ${tone}`}
+                              >
+                                <span>{option}</span>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
                     );
                   })}
                   <button
                     type="button"
-                    className="btn btn--ghost btn--sm"
+                    className="btn btn-ghost btn-sm"
                     onClick={() => {
                       setQuizResult(null);
                       setQuizAnswers({});
@@ -571,14 +569,18 @@ export default function Learn() {
               ) : (
                 <>
                   {quizData.quiz.questions.map((question, index) => (
-                    <div className="quiz-question" key={question._id}>
-                      <p className="quiz-question__title">{index + 1}. {question.question}</p>
-                      <div className="quiz-options">
+                    <div className="mb-4" key={question._id}>
+                      <p className="mb-2.5 text-[0.88rem] font-semibold text-ink">{index + 1}. {question.question}</p>
+                      <div className="flex flex-col gap-2">
                         {question.options.map((option, optionIndex) => (
-                          <label key={optionIndex} className="quiz-option">
+                          <label
+                            key={optionIndex}
+                            className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-line bg-surface px-3 py-2.5 text-[0.84rem] text-text transition-colors hover:border-line-strong has-[:checked]:border-primary has-[:checked]:bg-primary-soft"
+                          >
                             <input
                               type="radio"
                               name={`quiz-${question._id}`}
+                              className="mt-0.5 flex-none accent-[var(--primary)]"
                               checked={quizAnswers[index] === optionIndex}
                               onChange={() =>
                                 setQuizAnswers((current) => ({ ...current, [index]: optionIndex }))
@@ -592,7 +594,7 @@ export default function Learn() {
                   ))}
                   <button
                     type="button"
-                    className="btn btn--dark btn--sm"
+                    className="btn btn-primary btn-sm"
                     onClick={submitQuiz}
                     disabled={
                       quizSaving ||
@@ -607,32 +609,32 @@ export default function Learn() {
           )}
         </div>
 
-        <aside className="learn__side">
-          <div className="learn-side">
-            <div className="learn-side__head">
+        <aside className="min-w-0 min-[1024px]:sticky min-[1024px]:top-[92px]">
+          <div className="rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-sm)] sm:p-5">
+            <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <span className="eyebrow">Course content</span>
-                <h2>
+                <h2 className="font-heading text-[1.1rem] font-bold tracking-[-0.02em] text-ink">
                   {totalLessons} {totalLessons === 1 ? "lesson" : "lessons"}
                 </h2>
               </div>
               {isEnrolled && (
-                <strong className="learn-side__pct">{progress}%</strong>
+                <strong className="font-heading text-[1.2rem] font-extrabold text-primary">{progress}%</strong>
               )}
             </div>
 
             {isEnrolled && (
-              <div className="learn-side__progress">
+              <div className="mb-3">
                 <div className="progress">
                   <span style={{ width: `${progress}%` }} />
                 </div>
-                <p>
+                <p className="mt-2 text-[0.76rem] text-muted">
                   {completedCount} of {totalLessons} lessons complete
                 </p>
               </div>
             )}
 
-            <ol className="lesson-list">
+            <ol className="flex max-h-[320px] flex-col gap-1 overflow-y-auto pr-1 min-[1024px]:max-h-[440px]">
               {(course.lessons || []).map((lesson, index) => {
                 const done = completedSet.has(lesson._id);
                 const active = lesson._id === activeId;
@@ -641,12 +643,26 @@ export default function Learn() {
                   <li key={lesson._id}>
                     <button
                       type="button"
-                      className={`lesson-row ${active ? "is-active" : ""} ${done ? "is-done" : ""} ${!playable ? "is-locked" : ""}`}
+                      className={`flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left text-ink transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
+                        active
+                          ? "border-primary/30 bg-primary-soft"
+                          : "border-transparent hover:bg-surface-soft"
+                      }`}
                       onClick={() => playable && selectLesson(lesson._id)}
                       disabled={!playable}
                       aria-current={active ? "true" : undefined}
                     >
-                      <span className="lesson-row__mark">
+                      <span
+                        className={`grid size-7 flex-none place-items-center rounded-full text-[0.7rem] font-bold ${
+                          done
+                            ? "bg-success-soft text-success"
+                            : lesson.locked
+                              ? "bg-surface-soft text-muted-2"
+                              : active
+                                ? "bg-primary text-white"
+                                : "bg-primary-soft text-primary"
+                        }`}
+                      >
                         {done ? (
                           <Check size={15} aria-hidden="true" />
                         ) : lesson.locked ? (
@@ -655,13 +671,14 @@ export default function Learn() {
                           index + 1
                         )}
                       </span>
-                      <span className="lesson-row__text">
-                        <strong>{lesson.title || `Lesson ${index + 1}`}</strong>
-                        <small>
+                      <span className="min-w-0 flex-1">
+                        <strong className={`block truncate text-[0.8rem] font-semibold ${active ? "text-primary-dark" : "text-ink"}`}>
+                          {lesson.title || `Lesson ${index + 1}`}
+                        </strong>
+                        <small className="flex items-center gap-1 text-[0.68rem] text-muted">
                           {active ? (
                             <>
-                              <PlayCircle size={13} aria-hidden="true" /> Now
-                              playing
+                              <PlayCircle size={13} aria-hidden="true" /> Now playing
                             </>
                           ) : (
                             <>
@@ -678,14 +695,14 @@ export default function Learn() {
             </ol>
 
             {isEnrolled && progress === 100 && (
-              <div className="complete-banner">
-                <PartyPopper size={22} aria-hidden="true" />
-                <div>
-                  <strong>Course complete!</strong>
-                  <p>
+              <div className="mt-4 flex gap-2.5 rounded-xl border border-lime/40 bg-lime-soft p-3.5 text-[#3f6212] dark:text-[#d9f99d]">
+                <PartyPopper size={22} aria-hidden="true" className="flex-none" />
+                <div className="min-w-0">
+                  <strong className="block text-[0.86rem] font-bold text-ink dark:text-[#d9f99d]">Course complete!</strong>
+                  <p className="mt-0.5 text-[0.76rem] leading-[1.5]">
                     Great work. You can revisit any lesson whenever you like.
                   </p>
-                  <Link to={`/certificate/${course._id}`} className="btn btn--dark btn--sm">
+                  <Link to={`/certificate/${course._id}`} className="btn btn-primary btn-sm mt-2.5">
                     <Award size={16} aria-hidden="true" /> View certificate
                   </Link>
                 </div>

@@ -107,62 +107,53 @@ export default function Account() {
   };
 
   return (
-    <div className="account-page">
-      <div className="container">
+    <div className="bg-paper pb-4 pt-8 sm:pt-10">
+      <div className="wrap">
         <header className="page-head">
           <div>
             <span className="eyebrow">Account</span>
             <h1>Your account.</h1>
-            <p>
-              Check your details and edit the information shown on your profile.
-            </p>
+            <p>Check your details and edit the information shown on your profile.</p>
           </div>
-          <Link to={homePath} className="btn btn--ghost">
+          <Link to={homePath} className="btn btn-ghost max-sm:w-full">
             <ArrowLeft size={17} aria-hidden="true" /> Back to {heading}
           </Link>
         </header>
 
-        <div className="account-grid">
-          <aside className="panel account-preview" aria-label="Profile preview">
-            <div className="account-preview__head">
-              <Avatar
-                name={form.name || user?.name}
-                src={form.avatarUrl}
-                size="xl"
-              />
-              <span className="role-chip">
-                {user?.role === "educator" ? "Educator" : "Student"}
-              </span>
+        <div className="grid grid-cols-1 items-start gap-6 min-[901px]:grid-cols-[320px_minmax(0,1fr)]">
+          <aside className="panel min-[901px]:sticky min-[901px]:top-[92px]" aria-label="Profile preview">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <Avatar name={form.name || user?.name} src={form.avatarUrl} size="xl" />
+              <span className="role-chip">{user?.role === "educator" ? "Educator" : "Student"}</span>
             </div>
-            <h2>{form.name || "Your name"}</h2>
-            <p className="account-preview__headline">
+            <h2 className="break-words font-heading text-[1.25rem] font-bold leading-tight tracking-[-0.025em] text-ink">
+              {form.name || "Your name"}
+            </h2>
+            <p className="mt-0.5 break-words text-[0.8rem] font-semibold text-primary-dark">
               {form.headline || "Add a short headline about yourself."}
             </p>
-            <p className="account-preview__bio">
-              {form.bio ||
-                "No bio yet. Tell other learners a little about you."}
+            <p className="mt-3 break-words text-[0.84rem] leading-[1.65] text-muted">
+              {form.bio || "No bio yet. Tell other learners a little about you."}
             </p>
-            <dl className="account-meta">
-              <div>
-                <dt>Email</dt>
-                <dd>{user?.email}</dd>
+            <dl className="mt-5 grid gap-3 border-t border-line pt-4">
+              <div className="min-w-0">
+                <dt className="text-[0.64rem] font-bold uppercase tracking-[0.08em] text-muted-2">Email</dt>
+                <dd className="mt-0.5 break-words text-[0.82rem] text-ink">{user?.email}</dd>
               </div>
-              <div>
-                <dt>Member since</dt>
-                <dd>{formatDate(user?.createdAt)}</dd>
+              <div className="min-w-0">
+                <dt className="text-[0.64rem] font-bold uppercase tracking-[0.08em] text-muted-2">Member since</dt>
+                <dd className="mt-0.5 text-[0.82rem] text-ink">{formatDate(user?.createdAt)}</dd>
               </div>
             </dl>
           </aside>
 
-          <section className="panel account-form-panel">
-            <div className="panel__head">
+          <section className="panel">
+            <div className="panel-head">
               <div>
                 <span className="eyebrow">Edit details</span>
                 <h2>Account information</h2>
               </div>
-              <span className="panel__hint">
-                Changes appear on your profile
-              </span>
+              <span className="panel-hint">Changes appear on your profile</span>
             </div>
 
             {error && (
@@ -172,11 +163,7 @@ export default function Account() {
               </div>
             )}
 
-            <form
-              className="form account-form"
-              onSubmit={handleSubmit}
-              noValidate
-            >
+            <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
               <div className="form-row">
                 <div className="field">
                   <label htmlFor="account-name">Full name</label>
@@ -200,6 +187,7 @@ export default function Account() {
                     readOnly
                     placeholder="you@example.com"
                     autoComplete="email"
+                    className="bg-surface-soft text-muted"
                   />
                   <p className="hint">Your email is managed by Clerk. Change it from your Clerk account.</p>
                 </div>
@@ -237,17 +225,15 @@ export default function Account() {
 
               <div className="field">
                 <label htmlFor="account-avatar">Profile picture</label>
-                <div className="account-avatar-upload">
-                  <ImageKitUpload
-                    kind="image"
-                    authPath="/imagekit/avatar-auth"
-                    folder="/forma/avatars"
-                    label="Upload photo from your device"
-                    compact
-                    disabled={saving}
-                    onUploaded={handleAvatarUploaded}
-                  />
-                </div>
+                <ImageKitUpload
+                  kind="image"
+                  authPath="/imagekit/avatar-auth"
+                  folder="/forma/avatars"
+                  label="Upload photo from your device"
+                  compact
+                  disabled={saving}
+                  onUploaded={handleAvatarUploaded}
+                />
                 <input
                   id="account-avatar"
                   type="url"
@@ -264,10 +250,10 @@ export default function Account() {
                 </p>
               </div>
 
-              <div className="account-form__actions">
+              <div className="mt-1 flex flex-wrap justify-end gap-2.5 max-sm:flex-col-reverse">
                 <button
                   type="button"
-                  className="btn btn--ghost"
+                  className="btn btn-ghost max-sm:w-full"
                   onClick={handleReset}
                   disabled={!dirty || saving}
                 >
@@ -275,7 +261,7 @@ export default function Account() {
                 </button>
                 <button
                   type="submit"
-                  className="btn btn--dark"
+                  className="btn btn-primary max-sm:w-full"
                   disabled={!dirty || saving}
                 >
                   <Save size={17} aria-hidden="true" />

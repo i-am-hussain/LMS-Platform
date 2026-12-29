@@ -22,21 +22,25 @@ import NotFound from './pages/NotFound.jsx';
 
 function BootScreen() {
   return (
-    <div className="boot-screen">
-      <div className="boot-screen__mark"><LogoMark size={52} /></div>
-      <div className="boot-screen__bar"><span /></div>
-      <p>Opening Forma…</p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper p-7 text-center">
+      <div className="grid place-items-center text-ink"><LogoMark size={52} /></div>
+      <div className="h-[5px] w-[180px] overflow-hidden rounded-full bg-line">
+        <span className="boot-bar block h-full w-[45%] rounded-full bg-primary" />
+      </div>
+      <p className="max-w-[460px] text-[0.9rem] text-muted">Opening Forma…</p>
     </div>
   );
 }
 
 function BootError({ message, onRetry }) {
   return (
-    <div className="boot-screen">
-      <div className="boot-screen__mark"><LogoMark size={52} /></div>
-      <h1>We could not reach the Forma API.</h1>
-      <p>{message || 'Start the server, then try again.'}</p>
-      <button type="button" className="btn btn--dark" onClick={onRetry}>Try again</button>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper p-7 text-center">
+      <div className="grid place-items-center text-ink"><LogoMark size={52} /></div>
+      <h1 className="max-w-[520px] font-heading text-[clamp(1.5rem,3vw,2rem)] font-extrabold text-ink">
+        We could not reach the Forma API.
+      </h1>
+      <p className="max-w-[460px] text-[0.9rem] text-muted">{message || 'Start the server, then try again.'}</p>
+      <button type="button" className="btn btn-primary" onClick={onRetry}>Try again</button>
     </div>
   );
 }

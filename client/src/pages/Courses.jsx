@@ -40,6 +40,13 @@ function paramsFromFilters(filters) {
   return params;
 }
 
+const optionClass = (active) =>
+  `flex w-full items-center gap-2.5 py-[5px] text-left font-sans text-[0.82rem] transition-colors hover:text-ink ${
+    active ? "font-semibold text-ink" : "font-medium text-text"
+  }`;
+
+const groupClass = "flex-1 basis-[160px] pb-2 pt-2 min-[901px]:border-b min-[901px]:border-line-2 min-[901px]:py-[15px] min-[901px]:pb-3 min-[901px]:last:border-b-0";
+
 export default function Courses() {
   const { config } = useConfig();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -165,25 +172,30 @@ export default function Courses() {
     (filters.price !== "all" ? 1 : 0);
 
   return (
-    <div className="catalog-page">
-      <section className="cat-head">
-        <div className="container">
+    <div className="min-h-[70vh] bg-paper pb-2.5">
+      <section className="pb-6 pt-9 max-sm:pt-7">
+        <div className="wrap">
           <span className="eyebrow">Course catalog</span>
-          <h1>Explore courses</h1>
-          <p>Find a course by topic, level or price. Every course includes free preview lessons.</p>
-          <div className="cat-search">
-            <Search size={20} aria-hidden="true" />
+          <h1 className="mb-1.5 mt-2 font-heading text-[clamp(1.9rem,3vw,2.3rem)] font-extrabold leading-tight tracking-[-0.04em] text-ink">
+            Explore courses
+          </h1>
+          <p className="text-[0.9rem] text-muted">
+            Find a course by topic, level or price. Every course includes free preview lessons.
+          </p>
+          <div className="mt-5 flex h-12 max-w-[640px] items-center gap-2.5 rounded-[11px] border border-line bg-surface pl-3.5 pr-2 shadow-[var(--shadow-sm)] transition focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+            <Search size={20} aria-hidden="true" className="flex-none text-muted-2" />
             <input
               type="search"
               value={filters.search}
               onChange={(event) => update({ search: event.target.value })}
               placeholder="Search by course, topic or educator"
               aria-label="Search courses"
+              className="h-full min-w-0 flex-1 border-0 bg-transparent font-sans text-[0.88rem] text-ink outline-none placeholder:text-muted-2"
             />
             {filters.search && (
               <button
                 type="button"
-                className="cat-search__clear"
+                className="grid size-8 flex-none place-items-center rounded-full text-muted hover:bg-surface-soft hover:text-ink"
                 onClick={() => update({ search: "" })}
                 aria-label="Clear search"
               >
@@ -194,7 +206,7 @@ export default function Courses() {
         </div>
       </section>
 
-      <div className="container mb-3 min-[901px]:hidden">
+      <div className="wrap mb-3 min-[901px]:hidden">
         <button
           type="button"
           onClick={() => setFiltersOpen((open) => !open)}
@@ -219,14 +231,14 @@ export default function Courses() {
         </button>
       </div>
 
-      <section className="container cat-layout">
+      <section className="wrap grid grid-cols-1 items-start gap-7 pb-12 min-[901px]:grid-cols-[248px_minmax(0,1fr)]">
         <aside
           id="catalog-filters"
-          className={`cat-filters ${filtersOpen ? "" : "max-[900px]:hidden"}`}
+          className={`${filtersOpen ? "flex" : "hidden"} flex-wrap gap-x-6 rounded-[14px] border border-line bg-surface px-4 py-3.5 shadow-[var(--shadow-sm)] min-[901px]:sticky min-[901px]:top-[92px] min-[901px]:block min-[901px]:px-[18px] min-[901px]:pb-1.5 min-[901px]:pt-[18px]`}
           aria-label="Course filters"
         >
-          <div className="cat-filters__head">
-            <span>
+          <div className="mb-1 flex basis-full items-center justify-between">
+            <span className="inline-flex items-center gap-[7px] text-[0.88rem] font-bold text-ink">
               <SlidersHorizontal size={16} aria-hidden="true" /> Filters
             </span>
             {hasActiveFilters && (
@@ -236,19 +248,23 @@ export default function Courses() {
             )}
           </div>
 
-          <div className="cat-group">
-            <h4>Category</h4>
+          <div className={groupClass}>
+            <h4 className="mb-2 font-sans text-[0.66rem] font-bold uppercase tracking-[0.07em] text-muted">Category</h4>
             {["All", ...categories].map((category) => {
               const active = filters.category === category;
               return (
                 <button
                   key={category}
                   type="button"
-                  className={`cat-option ${active ? "is-active" : ""}`}
+                  className={optionClass(active)}
                   onClick={() => update({ category })}
                   aria-pressed={active}
                 >
-                  <span className="cat-box">
+                  <span
+                    className={`grid size-4 flex-none place-items-center rounded-[5px] border-[1.5px] ${
+                      active ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"
+                    }`}
+                  >
                     {active && <Check size={11} aria-hidden="true" />}
                   </span>
                   {category === "All" ? "All categories" : category}
@@ -257,19 +273,23 @@ export default function Courses() {
             })}
           </div>
 
-          <div className="cat-group">
-            <h4>Level</h4>
+          <div className={groupClass}>
+            <h4 className="mb-2 font-sans text-[0.66rem] font-bold uppercase tracking-[0.07em] text-muted">Level</h4>
             {["All", ...levels].map((level) => {
               const active = filters.level === level;
               return (
                 <button
                   key={level}
                   type="button"
-                  className={`cat-option ${active ? "is-active" : ""}`}
+                  className={optionClass(active)}
                   onClick={() => update({ level })}
                   aria-pressed={active}
                 >
-                  <span className="cat-box">
+                  <span
+                    className={`grid size-4 flex-none place-items-center rounded-[5px] border-[1.5px] ${
+                      active ? "border-primary bg-primary text-white" : "border-line-strong bg-surface"
+                    }`}
+                  >
                     {active && <Check size={11} aria-hidden="true" />}
                   </span>
                   {level === "All" ? "All levels" : level}
@@ -278,19 +298,25 @@ export default function Courses() {
             })}
           </div>
 
-          <div className="cat-group">
-            <h4>Price</h4>
+          <div className={groupClass}>
+            <h4 className="mb-2 font-sans text-[0.66rem] font-bold uppercase tracking-[0.07em] text-muted">Price</h4>
             {priceOptions.map((option) => {
               const active = filters.price === option.value;
               return (
                 <button
                   key={option.value}
                   type="button"
-                  className={`cat-option ${active ? "is-active" : ""}`}
+                  className={optionClass(active)}
                   onClick={() => update({ price: option.value })}
                   aria-pressed={active}
                 >
-                  <span className="cat-radio" />
+                  <span
+                    className={`relative size-4 flex-none rounded-full border-[1.5px] ${
+                      active
+                        ? 'border-primary after:absolute after:inset-[3px] after:rounded-full after:bg-primary after:content-[""]'
+                        : "border-line-strong bg-surface"
+                    }`}
+                  />
                   {option.label}
                 </button>
               );
@@ -298,37 +324,35 @@ export default function Courses() {
           </div>
         </aside>
 
-        <div id="catalog-results" className="cat-results">
-          <div className="cat-toolbar max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2.5">
-            <p>
+        <div id="catalog-results" className="min-w-0 scroll-mt-[92px]">
+          <div className="mb-4 flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3.5">
+            <p className="text-[0.82rem] text-muted">
               {loading ? (
                 "Finding courses…"
               ) : (
                 <>
-                  <strong>{pluralize(meta.total, "course")}</strong> found
+                  <strong className="font-semibold text-ink">{pluralize(meta.total, "course")}</strong> found
                   {filters.search.trim() && (
                     <>
-                      {" "}for <strong>“{filters.search.trim()}”</strong>
+                      {" "}for <strong className="font-semibold text-ink">“{filters.search.trim()}”</strong>
                     </>
                   )}
                 </>
               )}
             </p>
-            <div className="select-field select-field--sort max-[640px]:w-full">
-              <label htmlFor="filter-sort">Sort by</label>
-              <select
-                id="filter-sort"
-                className="max-[640px]:w-full"
-                value={filters.sort}
-                onChange={(event) => update({ sort: event.target.value })}
-              >
-                <option value="newest">Newest first</option>
-                <option value="popular">Most popular</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
-                <option value="rating">Highest rated</option>
-              </select>
-            </div>
+            <label htmlFor="filter-sort" className="sr-only">Sort by</label>
+            <select
+              id="filter-sort"
+              className="select-sm w-full sm:w-auto"
+              value={filters.sort}
+              onChange={(event) => update({ sort: event.target.value })}
+            >
+              <option value="newest">Newest first</option>
+              <option value="popular">Most popular</option>
+              <option value="price-low">Price: low to high</option>
+              <option value="price-high">Price: high to low</option>
+              <option value="rating">Highest rated</option>
+            </select>
           </div>
 
           {loading && <CardSkeletons count={6} />}
@@ -341,7 +365,7 @@ export default function Courses() {
               </div>
               <button
                 type="button"
-                className="btn btn--dark btn--sm"
+                className="btn btn-primary btn-sm"
                 onClick={() => setReloadKey((key) => key + 1)}
               >
                 Try again
@@ -351,15 +375,14 @@ export default function Courses() {
 
           {!loading && !error && courses.length === 0 && (
             <div className="empty-card">
-              <span className="empty-card__icon">
+              <span className="empty-icon">
                 <Search size={25} aria-hidden="true" />
               </span>
               <h3>No courses match those filters.</h3>
               <p>
-                Try a different search, or clear the filters to see every
-                course.
+                Try a different search, or clear the filters to see every course.
               </p>
-              <button type="button" className="btn btn--dark" onClick={clearFilters}>
+              <button type="button" className="btn btn-primary mt-2" onClick={clearFilters}>
                 Clear filters
               </button>
             </div>
@@ -367,28 +390,32 @@ export default function Courses() {
 
           {!loading && !error && courses.length > 0 && (
             <>
-              <div className="course-grid">
+              <div className="grid grid-cols-1 gap-5 min-[721px]:grid-cols-2 min-[1181px]:grid-cols-3">
                 {courses.map((course) => (
                   <CourseCard key={course._id} course={course} />
                 ))}
               </div>
 
               {meta.pages > 1 && (
-                <nav className="pagination flex-wrap max-[420px]:gap-2" aria-label="Course pages">
+                <nav className="mt-8 flex flex-wrap items-center justify-center gap-2.5 max-[420px]:gap-2" aria-label="Course pages">
                   <button
                     type="button"
-                    className="btn btn--ghost btn--sm"
+                    className="btn btn-ghost btn-sm max-[420px]:px-3"
                     disabled={filters.page <= 1}
                     onClick={() => goToPage(filters.page - 1)}
                   >
                     Previous
                   </button>
-                  <div className="pagination__pages flex-wrap justify-center max-[420px]:order-3 max-[420px]:w-full">
+                  <div className="flex flex-wrap justify-center gap-1.5 max-[420px]:order-3 max-[420px]:w-full">
                     {pageNumbers.map((page) => (
                       <button
                         key={page}
                         type="button"
-                        className={`page-btn ${page === filters.page ? "is-active" : ""}`}
+                        className={`size-9 rounded-[9px] border font-sans text-[0.8rem] font-semibold transition-colors ${
+                          page === filters.page
+                            ? "border-primary bg-primary text-white"
+                            : "border-line bg-surface text-text hover:bg-surface-soft"
+                        }`}
                         onClick={() => goToPage(page)}
                         aria-current={page === filters.page ? "page" : undefined}
                       >
@@ -398,7 +425,7 @@ export default function Courses() {
                   </div>
                   <button
                     type="button"
-                    className="btn btn--ghost btn--sm max-[420px]:order-2"
+                    className="btn btn-ghost btn-sm max-[420px]:order-2 max-[420px]:px-3"
                     disabled={filters.page >= meta.pages}
                     onClick={() => goToPage(filters.page + 1)}
                   >

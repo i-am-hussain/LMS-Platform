@@ -9,6 +9,12 @@ const ICONS = {
   info: Info,
 };
 
+const ICON_TONE = {
+  success: 'text-lime',
+  error: 'text-[#ff9a7d]',
+  info: 'text-[#cfe4f7]',
+};
+
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const nextId = useRef(1);
@@ -43,16 +49,24 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="toast-stack" aria-live="polite" aria-atomic="false">
+      <div
+        className="pointer-events-none fixed bottom-4 right-4 z-[200] flex w-[min(380px,calc(100vw-32px))] flex-col gap-2.5"
+        aria-live="polite"
+        aria-atomic="false"
+      >
         {toasts.map((toast) => {
           const Icon = ICONS[toast.type] || Info;
           return (
-            <div key={toast.id} className={`toast toast--${toast.type}`} role="status">
-              <Icon size={19} aria-hidden="true" />
-              <span className="toast__message">{toast.message}</span>
+            <div
+              key={toast.id}
+              className="pointer-events-auto flex animate-[toast-in_0.22s_ease] items-start gap-2.5 rounded-xl border border-white/10 bg-[#0f172a] px-3.5 py-3 font-sans text-[0.84rem] font-medium leading-[1.45] text-white shadow-[var(--shadow-lg)] dark:border-line dark:bg-[#1b2942]"
+              role="status"
+            >
+              <Icon size={19} aria-hidden="true" className={`mt-px flex-none ${ICON_TONE[toast.type] || ICON_TONE.info}`} />
+              <span className="min-w-0 flex-1">{toast.message}</span>
               <button
                 type="button"
-                className="toast__close"
+                className="grid size-6 flex-none place-items-center rounded-full text-white/65 hover:bg-white/10 hover:text-white"
                 onClick={() => dismiss(toast.id)}
                 aria-label="Dismiss message"
               >

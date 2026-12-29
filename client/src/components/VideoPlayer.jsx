@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from "react";
-import { videoPlayer } from "@imagekit/video-player";
-import "@imagekit/video-player/styles.css";
-import { useConfig } from "../context/ConfigContext.jsx";
+import { useEffect, useMemo, useRef } from 'react';
+import { videoPlayer } from '@imagekit/video-player';
+import '@imagekit/video-player/styles.css';
+import { useConfig } from '../context/ConfigContext.jsx';
 
 function isFromImageKit(src, urlEndpoint) {
   if (!src || !urlEndpoint) return false;
@@ -10,7 +10,7 @@ function isFromImageKit(src, urlEndpoint) {
     const endpoint = new URL(urlEndpoint);
     return (
       video.origin === endpoint.origin &&
-      video.pathname.startsWith(endpoint.pathname.replace(/\/$/, "") + "/")
+      video.pathname.startsWith(endpoint.pathname.replace(/\/$/, '') + '/')
     );
   } catch {
     return false;
@@ -23,29 +23,29 @@ function isFromImageKit(src, urlEndpoint) {
  * music.youtube.com. The link may have extra query values or a timestamp.
  */
 export function getYouTubeId(src) {
-  if (!src) return "";
+  if (!src) return '';
   try {
     const url = new URL(src.trim());
-    const host = url.hostname.replace(/^(www|m|music)\./, "").toLowerCase();
-    if (host === "youtu.be") {
-      return cleanYouTubeId(url.pathname.split("/")[1]);
+    const host = url.hostname.replace(/^(www|m|music)\./, '').toLowerCase();
+    if (host === 'youtu.be') {
+      return cleanYouTubeId(url.pathname.split('/')[1]);
     }
-    if (host === "youtube.com" || host === "youtube-nocookie.com") {
-      if (url.pathname === "/watch") {
-        return cleanYouTubeId(url.searchParams.get("v"));
+    if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (url.pathname === '/watch') {
+        return cleanYouTubeId(url.searchParams.get('v'));
       }
       const match = url.pathname.match(/^\/(embed|shorts|live|v)\/([^/?#]+)/);
       if (match) return cleanYouTubeId(match[2]);
     }
-    return "";
+    return '';
   } catch {
-    return "";
+    return '';
   }
 }
 
 function cleanYouTubeId(value) {
-  if (!value) return "";
-  return /^[A-Za-z0-9_-]{11}$/.test(value) ? value : "";
+  if (!value) return '';
+  return /^[A-Za-z0-9_-]{11}$/.test(value) ? value : '';
 }
 
 /**
@@ -61,35 +61,35 @@ function ImageKitPlayer({ source, ikOptions, label }) {
     if (!container) return undefined;
 
     let player = null;
-    const videoElement = document.createElement("video");
-    videoElement.className = "video-js vjs-default-skin";
-    videoElement.setAttribute("controls", "");
-    videoElement.setAttribute("playsinline", "");
-    videoElement.setAttribute("preload", "auto");
-    videoElement.setAttribute("aria-label", label || "Lesson video");
+    const videoElement = document.createElement('video');
+    videoElement.className = 'video-js vjs-default-skin';
+    videoElement.setAttribute('controls', '');
+    videoElement.setAttribute('playsinline', '');
+    videoElement.setAttribute('preload', 'auto');
+    videoElement.setAttribute('aria-label', label || 'Lesson video');
     container.replaceChildren(videoElement);
 
     try {
       player = videoPlayer(videoElement, ikOptions, {
         controls: true,
-        preload: "auto",
+        preload: 'auto',
         fluid: false,
         playbackRates: [0.75, 1, 1.25, 1.5, 2],
       });
       player.src(source);
     } catch (error) {
       console.error(
-        "ImageKit player could not start. Falling back to native video.",
+        'ImageKit player could not start. Falling back to native video.',
         error,
       );
       container.replaceChildren();
-      const fallback = document.createElement("video");
+      const fallback = document.createElement('video');
       fallback.controls = true;
       fallback.playsInline = true;
-      fallback.preload = "metadata";
-      fallback.className = "video-player__native";
+      fallback.preload = 'metadata';
+      fallback.className = 'size-full bg-black object-contain';
       fallback.src = source.src;
-      fallback.setAttribute("aria-label", label || "Lesson video");
+      fallback.setAttribute('aria-label', label || 'Lesson video');
       container.appendChild(fallback);
     }
 
@@ -97,22 +97,24 @@ function ImageKitPlayer({ source, ikOptions, label }) {
       try {
         if (
           player &&
-          typeof player.isDisposed === "function" &&
+          typeof player.isDisposed === 'function' &&
           !player.isDisposed()
         ) {
           player.dispose();
-        } else if (player && typeof player.dispose === "function") {
+        } else if (player && typeof player.dispose === 'function') {
           player.dispose();
         }
       } catch (error) {
-        console.warn("ImageKit player cleanup warning:", error);
+        console.warn('ImageKit player cleanup warning:', error);
       }
       container.replaceChildren();
     };
   }, [source, ikOptions, label]);
 
-  return <div ref={containerRef} className="video-player__ik" />;
+  return <div ref={containerRef} className="absolute inset-0 [&_.video-js]:size-full [&_video]:size-full" />;
 }
+
+const frame = 'relative aspect-video w-full overflow-hidden rounded-xl bg-black';
 
 /**
  * Plays a lesson.
@@ -124,9 +126,9 @@ function ImageKitPlayer({ source, ikOptions, label }) {
  */
 export default function VideoPlayer({
   videoUrl,
-  title = "Lesson video",
-  description = "",
-  poster = "",
+  title = 'Lesson video',
+  description = '',
+  poster = '',
 }) {
   const { config } = useConfig();
   const imagekit = config?.imagekit;
@@ -135,7 +137,7 @@ export default function VideoPlayer({
 
   const ikOptions = useMemo(
     () => ({
-      imagekitId: imagekit?.imagekitId || "",
+      imagekitId: imagekit?.imagekitId || '',
       seekThumbnails: true,
       hideContextMenu: true,
       floatingWhenNotVisible: null,
@@ -156,7 +158,7 @@ export default function VideoPlayer({
 
   if (!videoUrl) {
     return (
-      <div className="video-player video-player--empty">
+      <div className="flex aspect-video w-full items-center justify-center rounded-xl border border-line bg-surface-soft font-sans text-[0.85rem] text-muted">
         <p>This lesson has no video yet.</p>
       </div>
     );
@@ -164,10 +166,10 @@ export default function VideoPlayer({
 
   if (youTubeId) {
     return (
-      <div className="video-player video-player--embed">
+      <div className={frame}>
         <iframe
           key={youTubeId}
-          className="video-player__embed"
+          className="absolute inset-0 size-full border-0"
           src={`https://www.youtube.com/embed/${youTubeId}?rel=0&playsinline=1`}
           title={title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -180,17 +182,17 @@ export default function VideoPlayer({
 
   if (imagekit?.configured && imagekit.imagekitId && fromImageKit) {
     return (
-      <div className="video-player video-player--ik">
+      <div className={frame}>
         <ImageKitPlayer source={source} ikOptions={ikOptions} label={title} />
       </div>
     );
   }
 
   return (
-    <div className="video-player">
+    <div className={frame}>
       <video
         key={videoUrl}
-        className="video-player__native"
+        className="size-full bg-black object-contain"
         controls
         playsInline
         preload="metadata"

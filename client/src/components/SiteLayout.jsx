@@ -13,9 +13,9 @@ export default function SiteLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="site">
+    <div className="flex min-h-screen flex-col">
       <Navbar />
-      <main className={`site-main ${learningPage ? 'site-main--learning' : ''} ${workspacePage ? 'site-main--workspace' : ''}`}>
+      <main className="flex-1">
         <Outlet />
       </main>
       {!learningPage && !workspacePage && <Footer />}

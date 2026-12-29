@@ -1,12 +1,13 @@
 const SIZES = {
-  md: 'size-7 border-[3px]',
-  lg: 'size-10 border-[3px]',
+  md: 'size-7',
+  lg: 'size-10',
 };
 
 export function Spinner({ size = 'md', label = 'Loading' }) {
   return (
     <span
-      className={`inline-block animate-[spin_0.75s_linear_infinite] rounded-full border-line border-t-primary ${SIZES[size] || SIZES.md}`}
+      className={`inline-block animate-[spin_0.75s_linear_infinite] rounded-full border-[3px] ${SIZES[size] || SIZES.md}`}
+      style={{ borderColor: 'var(--line)', borderTopColor: 'var(--primary)' }}
       role="status"
       aria-label={label}
     >

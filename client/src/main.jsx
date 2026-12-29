@@ -22,9 +22,9 @@ function ClerkRoot() {
 
 function MissingClerkKey() {
   return (
-    <div className="boot-screen">
-      <h1>Sign-in is not configured.</h1>
-      <p>
+    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper p-7 text-center">
+      <h1 className="font-heading text-[clamp(1.5rem,3vw,2rem)] font-extrabold text-ink">Sign-in is not configured.</h1>
+      <p className="max-w-[460px] text-[0.9rem] text-muted">
         Add VITE_CLERK_PUBLISHABLE_KEY to the client environment, then rebuild the app.
       </p>
     </div>
