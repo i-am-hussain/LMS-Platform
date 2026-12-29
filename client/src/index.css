@@ -1,12 +1,47 @@
-@import './styles/base.css';
-@import './styles/layout.css';
-@import './styles/home.css';
-@import './styles/catalog-auth.css';
-@import './styles/course.css';
-@import './styles/learning.css';
-@import './styles/studio.css';
-@import './styles/editor.css';
-@import './styles/account.css';
-@import './styles/extras.css';
-@import './styles/redesign.css';
-@import './styles/theme.css';
+@layer theme, base, components, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@import './styles/base.css' layer(base);
+@import './styles/layout.css' layer(components);
+@import './styles/home.css' layer(components);
+@import './styles/catalog-auth.css' layer(components);
+@import './styles/course.css' layer(components);
+@import './styles/learning.css' layer(components);
+@import './styles/studio.css' layer(components);
+@import './styles/editor.css' layer(components);
+@import './styles/account.css' layer(components);
+@import './styles/extras.css' layer(components);
+@import './styles/redesign.css' layer(components);
+@import './styles/theme.css' layer(components);
+
+/* Forma design tokens exposed as Tailwind utilities.
+   Inline values point at the CSS variables, so dark mode keeps working. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-lime: var(--lime);
+  --color-lime-strong: var(--lime-strong);
+  --color-lime-soft: var(--lime-soft);
+  --color-orange: var(--orange);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --breakpoint-xs: 480px;
+}

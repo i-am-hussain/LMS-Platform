@@ -1479,7 +1479,7 @@ h4 {
 }
 .cat-group h4 {
   margin: 0 0 9px;
-  color: #475569;
+  color: var(--muted);
   font-family: var(--font-body);
   font-size: 0.66rem;
   font-weight: 700;
@@ -1494,7 +1494,7 @@ h4 {
   padding: 5px 0;
   border: 0;
   background: transparent;
-  color: #334155;
+  color: var(--text);
   font-family: var(--font-body);
   font-size: 0.82rem;
   font-weight: 500;
@@ -1514,7 +1514,7 @@ h4 {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid var(--line-strong);
   border-radius: 5px;
   background: var(--surface);
   color: #fff;
@@ -1528,7 +1528,7 @@ h4 {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid #cbd5e1;
+  border: 1.5px solid var(--line-strong);
   border-radius: 50%;
   background: var(--surface);
 }
@@ -1575,7 +1575,7 @@ h4 {
   border-radius: 9px;
   background-color: var(--surface);
   background-position: right 10px center;
-  color: #334155;
+  color: var(--ink);
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 600;
@@ -1597,7 +1597,7 @@ h4 {
   border: 1px solid var(--line);
   border-radius: 9px;
   background: var(--surface);
-  color: #475569;
+  color: var(--text);
   font-family: var(--font-body);
   font-size: 0.8rem;
   font-weight: 650;
@@ -1607,8 +1607,8 @@ h4 {
   background: var(--surface-soft);
 }
 .page-btn.is-active {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--primary);
+  background: var(--primary);
   color: #fff;
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Check, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronDown, Search, SlidersHorizontal, X } from "lucide-react";
 import { api } from "../api/client.js";
 import { useConfig } from "../context/ConfigContext.jsx";
 import CourseCard from "../components/CourseCard.jsx";
@@ -49,6 +49,7 @@ export default function Courses() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const filtersKey = JSON.stringify(filters);
   const categories = config.categories || [];
@@ -158,6 +159,11 @@ export default function Courses() {
     { value: "paid", label: "Paid" },
   ];
 
+  const activeFilterCount =
+    (filters.category !== "All" ? 1 : 0) +
+    (filters.level !== "All" ? 1 : 0) +
+    (filters.price !== "all" ? 1 : 0);
+
   return (
     <div className="catalog-page">
       <section className="cat-head">
@@ -188,8 +194,37 @@ export default function Courses() {
         </div>
       </section>
 
+      <div className="container mb-3 min-[901px]:hidden">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          aria-expanded={filtersOpen}
+          aria-controls="catalog-filters"
+          className="flex w-full items-center justify-between gap-2 rounded-[11px] border border-line bg-surface px-4 py-3 text-[0.86rem] font-semibold text-ink shadow-[var(--shadow-sm)] transition-colors hover:border-line-strong"
+        >
+          <span className="inline-flex items-center gap-2">
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.68rem] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          <ChevronDown
+            size={17}
+            aria-hidden="true"
+            className={`text-muted transition-transform ${filtersOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
       <section className="container cat-layout">
-        <aside className="cat-filters" aria-label="Course filters">
+        <aside
+          id="catalog-filters"
+          className={`cat-filters ${filtersOpen ? "" : "max-[900px]:hidden"}`}
+          aria-label="Course filters"
+        >
           <div className="cat-filters__head">
             <span>
               <SlidersHorizontal size={16} aria-hidden="true" /> Filters
@@ -264,7 +299,7 @@ export default function Courses() {
         </aside>
 
         <div id="catalog-results" className="cat-results">
-          <div className="cat-toolbar">
+          <div className="cat-toolbar max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2.5">
             <p>
               {loading ? (
                 "Finding courses…"
@@ -279,10 +314,11 @@ export default function Courses() {
                 </>
               )}
             </p>
-            <div className="select-field select-field--sort">
+            <div className="select-field select-field--sort max-[640px]:w-full">
               <label htmlFor="filter-sort">Sort by</label>
               <select
                 id="filter-sort"
+                className="max-[640px]:w-full"
                 value={filters.sort}
                 onChange={(event) => update({ sort: event.target.value })}
               >
