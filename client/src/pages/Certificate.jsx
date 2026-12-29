@@ -76,7 +76,7 @@ export default function Certificate() {
             />
 
             <div className="relative z-[1] flex h-full flex-col px-[7cqw] pb-[5.4cqw] pt-[6.4cqw] @max-[680px]:px-[22px] @max-[680px]:pb-6 @max-[680px]:pt-[26px]">
-              <div className="flex items-center gap-[1.4cqw] @max-[680px]:gap-2.5 [&_svg]:size-[5.4cqw] @max-[680px]:[&_svg]:size-9 [&_svg_path]:fill-[#d8f36b]">
+              <div className="flex items-center gap-[1.4cqw] @max-[680px]:gap-2.5 [&_svg]:size-[5.4cqw] @max-[680px]:[&_svg]:size-9">
                 <LogoMark size={48} />
                 <span className="font-heading text-[4cqw] font-extrabold leading-none tracking-[-0.04em] text-[#10201b] @max-[680px]:text-[1.4rem]">
                   forma.
