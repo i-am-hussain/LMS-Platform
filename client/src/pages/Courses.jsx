@@ -374,7 +374,7 @@ export default function Courses() {
               </div>
 
               {meta.pages > 1 && (
-                <nav className="pagination" aria-label="Course pages">
+                <nav className="pagination flex-wrap max-[420px]:gap-2" aria-label="Course pages">
                   <button
                     type="button"
                     className="btn btn--ghost btn--sm"
@@ -383,7 +383,7 @@ export default function Courses() {
                   >
                     Previous
                   </button>
-                  <div className="pagination__pages">
+                  <div className="pagination__pages flex-wrap justify-center max-[420px]:order-3 max-[420px]:w-full">
                     {pageNumbers.map((page) => (
                       <button
                         key={page}
@@ -398,7 +398,7 @@ export default function Courses() {
                   </div>
                   <button
                     type="button"
-                    className="btn btn--ghost btn--sm"
+                    className="btn btn--ghost btn--sm max-[420px]:order-2"
                     disabled={filters.page >= meta.pages}
                     onClick={() => goToPage(filters.page + 1)}
                   >
