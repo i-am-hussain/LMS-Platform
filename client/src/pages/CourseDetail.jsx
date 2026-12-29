@@ -32,6 +32,10 @@ import StarRating from '../components/StarRating.jsx';
 import { PageLoader } from '../components/Spinner.jsx';
 import { formatDate, formatDuration, formatPrice, pluralize } from '../utils/format.js';
 
+const metaItem = 'inline-flex items-center gap-1.5 [&_svg]:text-muted-2';
+const section = 'border-b border-line py-6 last:border-b-0 last:pb-0';
+const reviewCard = 'rounded-xl border border-line bg-surface p-4';
+
 export default function CourseDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -117,13 +121,13 @@ export default function CourseDetail() {
 
   if (error || !course) {
     return (
-      <div className="container state-box">
-        <span className="empty-card__icon"><Layers size={26} aria-hidden="true" /></span>
-        <h1>We could not open this course.</h1>
-        <p>{error || 'The course may have been removed.'}</p>
-        <div className="state-box__actions">
-          <Link to="/courses" className="btn btn--dark">Browse courses</Link>
-          <button type="button" className="btn btn--ghost" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
+      <div className="wrap flex flex-col items-center gap-2.5 py-16 pb-20 text-center">
+        <span className="empty-icon"><Layers size={26} aria-hidden="true" /></span>
+        <h1 className="font-heading text-[clamp(1.7rem,4vw,2.3rem)] font-extrabold text-ink">We could not open this course.</h1>
+        <p className="max-w-[520px] text-[0.9rem] text-muted">{error || 'The course may have been removed.'}</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2.5 max-sm:w-full max-sm:flex-col">
+          <Link to="/courses" className="btn btn-primary">Browse courses</Link>
+          <button type="button" className="btn btn-ghost" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
         </div>
       </div>
     );
@@ -310,7 +314,7 @@ export default function CourseDetail() {
   const handleLessonClick = (lesson) => {
     if (lesson.locked) {
       toast.info('Enroll in this course to unlock the lesson.');
-      document.querySelector('.purchase-card')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.querySelector('[data-purchase-card]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     if (!lesson.videoUrl) {
@@ -321,72 +325,84 @@ export default function CourseDetail() {
   };
 
   return (
-    <div className="course-detail-page">
-      <div className="container">
-        <nav className="breadcrumbs" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
+    <div className="bg-surface pb-12 pt-1">
+      <div className="wrap">
+        <nav className="flex flex-wrap items-center gap-[7px] py-5 text-[0.76rem] text-muted" aria-label="Breadcrumb">
+          <Link to="/" className="hover:text-primary-dark">Home</Link>
           <ChevronRight size={14} aria-hidden="true" />
-          <Link to="/courses">Courses</Link>
+          <Link to="/courses" className="hover:text-primary-dark">Courses</Link>
           <ChevronRight size={14} aria-hidden="true" />
-          <Link to={`/courses?category=${encodeURIComponent(course.category)}`}>{course.category}</Link>
+          <Link to={`/courses?category=${encodeURIComponent(course.category)}`} className="hover:text-primary-dark">
+            {course.category}
+          </Link>
         </nav>
 
-        <div className="course-detail__grid">
-          <div className="course-detail__main">
-            <div className="course-detail__badges">
-              <Link to={`/courses?category=${encodeURIComponent(course.category)}`} className="pill pill--lime">{course.category}</Link>
-              <span className="pill pill--outline">{course.level}</span>
-              {course.status === 'draft' && <span className="pill pill--draft">Draft — only you can see this</span>}
+        <div className="grid grid-cols-1 items-start gap-6 pb-5 min-[1024px]:grid-cols-[minmax(0,1fr)_360px] min-[1024px]:gap-10">
+          <div className="min-w-0">
+            <div className="mb-3 flex flex-wrap gap-[7px]">
+              <Link to={`/courses?category=${encodeURIComponent(course.category)}`} className="pill pill-lime">{course.category}</Link>
+              <span className="pill pill-outline">{course.level}</span>
+              {course.status === 'draft' && <span className="pill pill-draft">Draft — only you can see this</span>}
             </div>
 
-            <h1 className="course-detail__title">{course.title}</h1>
-            {course.subtitle && <p className="course-detail__subtitle">{course.subtitle}</p>}
+            <h1 className="mb-2.5 break-words font-heading text-[clamp(1.7rem,4.5vw,2.5rem)] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">
+              {course.title}
+            </h1>
+            {course.subtitle && (
+              <p className="mb-4 max-w-[640px] break-words text-[0.98rem] leading-[1.55] text-muted">{course.subtitle}</p>
+            )}
 
-            <div className="course-detail__meta">
+            <div className="mb-5 flex flex-wrap items-center gap-x-[18px] gap-y-3.5 border-b border-line pb-5 text-[0.8rem] text-muted">
               {educator && (
-                <span className="course-detail__educator">
+                <span className="inline-flex items-center gap-2 text-text">
                   <Avatar name={educator.name} src={educator.avatarUrl} size="sm" />
-                  <span>By <strong>{educator.name}</strong></span>
+                  <span>By <strong className="font-bold text-ink">{educator.name}</strong></span>
                 </span>
               )}
-              <span className="inline-icon"><PlayCircle size={15} aria-hidden="true" /> {pluralize(course.lessonCount, 'lesson')}</span>
-              <span className="inline-icon"><Clock3 size={15} aria-hidden="true" /> {formatDuration(course.totalDuration)}</span>
-              <span className="inline-icon"><Users size={15} aria-hidden="true" /> {course.enrollmentCount > 0 ? pluralize(course.enrollmentCount, 'student') : 'New course'}</span>
+              <span className={metaItem}><PlayCircle size={15} aria-hidden="true" /> {pluralize(course.lessonCount, 'lesson')}</span>
+              <span className={metaItem}><Clock3 size={15} aria-hidden="true" /> {formatDuration(course.totalDuration)}</span>
+              <span className={metaItem}><Users size={15} aria-hidden="true" /> {course.enrollmentCount > 0 ? pluralize(course.enrollmentCount, 'student') : 'New course'}</span>
               {reviewsInfo.count > 0 && (
-                <span className="rating-inline">
+                <span className="inline-flex items-center gap-1.5 text-[0.8rem] text-ink [&_svg]:text-star">
                   <Star size={15} aria-hidden="true" fill="currentColor" />
                   <strong>{reviewsInfo.average.toFixed(1)}</strong> ({pluralize(reviewsInfo.count, 'review')})
                 </span>
               )}
             </div>
 
-            <div className="course-detail__hero">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-[#dbe4f5] shadow-[var(--shadow-md)] sm:aspect-[16/8.4] dark:bg-surface-soft">
               <MediaImage
                 src={course.thumbnailUrl}
                 alt={`${course.title} course thumbnail`}
-                className="course-detail__hero-img"
+                className="size-full object-cover"
                 width={1200}
                 height={675}
                 eager
               />
               {previewCandidate && !isEnrolled && !isOwner && (
-                <button type="button" className="hero-preview-btn" onClick={() => setPreviewLesson(previewCandidate)}>
-                  <PlayCircle size={20} aria-hidden="true" />
+                <button
+                  type="button"
+                  className="absolute left-1/2 top-1/2 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-full bg-white/95 py-2 pl-2 pr-[18px] text-ink shadow-[0_16px_36px_rgba(15,23,42,0.28)] transition hover:scale-[1.03]"
+                  onClick={() => setPreviewLesson(previewCandidate)}
+                >
+                  <PlayCircle size={40} aria-hidden="true" className="grid size-10 flex-none place-items-center rounded-full bg-primary p-2.5 text-white" />
                   <span>
-                    <small>Free preview</small>
-                    <strong>Watch the first lesson</strong>
+                    <small className="block text-left text-[0.62rem] font-bold uppercase tracking-[0.08em] text-primary-dark">Free preview</small>
+                    <strong className="block text-left text-[0.84rem] font-semibold text-ink">Watch the first lesson</strong>
                   </span>
                 </button>
               )}
             </div>
 
             {course.outcomes?.length > 0 && (
-              <section className="detail-section">
-                <h2>What you’ll learn</h2>
-                <ul className="outcomes">
+              <section className={section}>
+                <h2 className="mb-3.5 font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">What you’ll learn</h2>
+                <ul className="grid grid-cols-1 gap-x-6 gap-y-2.5 rounded-xl border border-line-2 bg-surface-soft p-4 sm:grid-cols-2 sm:p-5">
                   {course.outcomes.map((outcome) => (
-                    <li key={outcome}>
-                      <span className="outcomes__check"><Check size={14} aria-hidden="true" /></span>
+                    <li key={outcome} className="flex items-start gap-2.5 text-[0.84rem] leading-[1.5] text-text">
+                      <span className="mt-px grid size-[19px] flex-none place-items-center rounded-full bg-success-soft text-success">
+                        <Check size={14} aria-hidden="true" />
+                      </span>
                       {outcome}
                     </li>
                   ))}
@@ -395,43 +411,59 @@ export default function CourseDetail() {
             )}
 
             {course.description && (
-              <section className="detail-section">
-                <h2>About this course</h2>
-                <p className="prose">{course.description}</p>
+              <section className={section}>
+                <h2 className="mb-3.5 font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">About this course</h2>
+                <p className="whitespace-pre-line text-[0.9rem] leading-[1.75] text-text">{course.description}</p>
               </section>
             )}
 
-            <section className="detail-section">
-              <div className="detail-section__head">
-                <h2>Course content</h2>
-                <span>{pluralize(course.lessonCount, 'lesson')} · {formatDuration(course.totalDuration)}</span>
+            <section className={section}>
+              <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3.5">
+                <h2 className="font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">Course content</h2>
+                <span className="text-[0.78rem] text-muted">{pluralize(course.lessonCount, 'lesson')} · {formatDuration(course.totalDuration)}</span>
               </div>
 
               {course.lessons.length === 0 ? (
-                <div className="curriculum-empty">
+                <div className="rounded-xl border border-dashed border-line-strong p-5 text-[0.84rem] text-muted">
                   <p>Lessons will appear here as soon as the educator adds them.</p>
                 </div>
               ) : (
-                <div className="curriculum">
+                <div className="overflow-hidden rounded-xl border border-line bg-surface">
                   {course.lessons.map((lesson, index) => {
                     const done = completedSet.has(lesson._id);
                     return (
                       <button
                         type="button"
                         key={lesson._id}
-                        className={`curriculum-row ${lesson.locked ? 'is-locked' : ''} ${done ? 'is-done' : ''}`}
+                        className="flex w-full items-center gap-3 border-b border-line-2 px-3.5 py-3 text-left text-ink transition-colors last:border-b-0 hover:bg-surface-soft sm:px-4"
                         onClick={() => handleLessonClick(lesson)}
                       >
-                        <span className="curriculum-row__mark">
+                        <span
+                          className={`grid size-7 flex-none place-items-center rounded-full ${
+                            done
+                              ? 'bg-success-soft text-success'
+                              : lesson.locked
+                                ? 'bg-surface-soft text-muted-2'
+                                : 'bg-primary-soft text-primary'
+                          }`}
+                        >
                           {done ? <CheckCircle2 size={18} aria-hidden="true" /> : lesson.locked ? <Lock size={16} aria-hidden="true" /> : <PlayCircle size={18} aria-hidden="true" />}
                         </span>
-                        <span className="curriculum-row__text">
-                          <strong>{index + 1}. {lesson.title || 'Untitled lesson'}</strong>
-                          <small>{lesson.duration > 0 ? `${formatDuration(lesson.duration)}` : 'Duration not set'}{lesson.locked ? ' · Enroll to unlock' : ''}</small>
+                        <span className="flex min-w-0 flex-1 flex-col">
+                          <strong className={`truncate text-[0.84rem] font-semibold ${lesson.locked ? 'text-muted' : 'text-ink'}`}>
+                            {index + 1}. {lesson.title || 'Untitled lesson'}
+                          </strong>
+                          <small className="text-[0.72rem] text-muted">
+                            {lesson.duration > 0 ? `${formatDuration(lesson.duration)}` : 'Duration not set'}{lesson.locked ? ' · Enroll to unlock' : ''}
+                          </small>
                         </span>
-                        {lesson.isPreview && <span className="curriculum-row__tag">Free preview</span>}
-                        {done && <span className="curriculum-row__done"><Check size={13} aria-hidden="true" /> Completed</span>}
-                        <span className="curriculum-row__action">
+                        {lesson.isPreview && <span className="pill pill-lime pill-tiny hidden xs:inline-flex">Free preview</span>}
+                        {done && (
+                          <span className="hidden flex-none items-center gap-1 text-[0.7rem] font-semibold text-success sm:inline-flex">
+                            <Check size={13} aria-hidden="true" /> Completed
+                          </span>
+                        )}
+                        <span className="grid flex-none place-items-center text-muted-2">
                           {lesson.locked ? <Lock size={15} aria-hidden="true" /> : <PlayCircle size={15} aria-hidden="true" />}
                         </span>
                       </button>
@@ -442,23 +474,23 @@ export default function CourseDetail() {
             </section>
 
             {educator && (
-              <section className="detail-section">
-                <h2>Your educator</h2>
-                <div className="educator-card">
+              <section className={section}>
+                <h2 className="mb-3.5 font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">Your educator</h2>
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-[18px]">
                   <Avatar name={educator.name} src={educator.avatarUrl} size="xl" />
-                  <div>
-                    <h3>{educator.name}</h3>
-                    <span className="educator-card__role">{educator.headline || 'Educator on Forma'}</span>
-                    {educator.bio && <p>{educator.bio}</p>}
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-[1.05rem] font-bold text-ink">{educator.name}</h3>
+                    <span className="text-[0.78rem] font-semibold text-primary-dark">{educator.headline || 'Educator on Forma'}</span>
+                    {educator.bio && <p className="mt-2.5 text-[0.84rem] leading-[1.65] text-text">{educator.bio}</p>}
                   </div>
                 </div>
               </section>
             )}
 
-            <section className="detail-section">
-              <div className="detail-section__head">
-                <h2>Student reviews</h2>
-                <span>
+            <section className={section}>
+              <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3.5">
+                <h2 className="font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">Student reviews</h2>
+                <span className="text-[0.78rem] text-muted">
                   {reviewsInfo.count > 0
                     ? `${reviewsInfo.average.toFixed(1)} out of 5 · ${pluralize(reviewsInfo.count, 'review')}`
                     : 'No reviews yet'}
@@ -466,9 +498,9 @@ export default function CourseDetail() {
               </div>
 
               {isEnrolled && (
-                <form className="extra-form extra-section" onSubmit={submitReview}>
-                  <div className="extra-form__row">
-                    <strong>{myReview ? 'Update your review' : 'Rate this course'}</strong>
+                <form className="mb-5 flex flex-col gap-3 rounded-xl border border-line-2 bg-surface-soft p-4" onSubmit={submitReview}>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <strong className="text-[0.88rem] text-ink">{myReview ? 'Update your review' : 'Rate this course'}</strong>
                     <StarRating value={reviewRating} onChange={setReviewRating} size={22} label="Your rating" />
                   </div>
                   <textarea
@@ -480,8 +512,8 @@ export default function CourseDetail() {
                     maxLength={2000}
                     aria-label="Your review"
                   />
-                  <div className="extra-form__row">
-                    <button type="submit" className="btn btn--dark btn--sm" disabled={reviewSaving || reviewRating < 1}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={reviewSaving || reviewRating < 1}>
                       {reviewSaving ? 'Saving…' : myReview ? 'Update review' : 'Post review'}
                     </button>
                   </div>
@@ -494,23 +526,23 @@ export default function CourseDetail() {
                   <p>No reviews yet. Students who finish lessons can share their experience here.</p>
                 </div>
               ) : (
-                <div className="extra-list">
+                <div className="flex flex-col gap-3">
                   {reviewsInfo.reviews.map((review) => (
-                    <article className="extra-card" key={review._id}>
-                      <div className="extra-card__head">
-                        <div className="extra-card__who">
+                    <article className={reviewCard} key={review._id}>
+                      <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
                           <Avatar name={review.student?.name || 'Learner'} src={review.student?.avatarUrl} size="sm" />
-                          <div>
-                            <strong>{review.student?.name || 'Forma learner'}</strong>
-                            <small>{formatDate(review.createdAt)}</small>
+                          <div className="min-w-0">
+                            <strong className="block truncate text-[0.84rem] text-ink">{review.student?.name || 'Forma learner'}</strong>
+                            <small className="block text-[0.72rem] text-muted">{formatDate(review.createdAt)}</small>
                           </div>
                         </div>
-                        <div className="extra-form__row">
+                        <div className="flex items-center gap-2">
                           <StarRating value={review.rating} size={15} label={`${review.student?.name || 'Student'} rated this course`} />
                           {review.canDelete && (
                             <button
                               type="button"
-                              className="icon-btn icon-btn--danger"
+                              className="icon-btn icon-btn-danger size-8"
                               onClick={() => deleteReview(review._id)}
                               aria-label="Delete review"
                             >
@@ -519,21 +551,21 @@ export default function CourseDetail() {
                           )}
                         </div>
                       </div>
-                      {review.comment && <p className="extra-card__body">{review.comment}</p>}
+                      {review.comment && <p className="text-[0.86rem] leading-[1.6] text-text">{review.comment}</p>}
                     </article>
                   ))}
                 </div>
               )}
             </section>
 
-            <section className="detail-section">
-              <div className="detail-section__head">
-                <h2>Questions and answers</h2>
-                <span>{pluralize(threads.length, 'question')}</span>
+            <section className={section}>
+              <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-3.5">
+                <h2 className="font-heading text-[1.3rem] font-bold tracking-[-0.025em] text-ink">Questions and answers</h2>
+                <span className="text-[0.78rem] text-muted">{pluralize(threads.length, 'question')}</span>
               </div>
 
               {isEnrolled || isOwner ? (
-                <form className="extra-form extra-section" onSubmit={askQuestion}>
+                <form className="mb-5 flex flex-col gap-3 rounded-xl border border-line-2 bg-surface-soft p-4" onSubmit={askQuestion}>
                   <textarea
                     className="input"
                     rows={3}
@@ -543,14 +575,14 @@ export default function CourseDetail() {
                     maxLength={3000}
                     aria-label="Your question"
                   />
-                  <div className="extra-form__row">
-                    <button type="submit" className="btn btn--dark btn--sm" disabled={qaSaving || !questionText.trim()}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="submit" className="btn btn-primary btn-sm" disabled={qaSaving || !questionText.trim()}>
                       <Send size={15} aria-hidden="true" /> {qaSaving ? 'Posting…' : 'Post question'}
                     </button>
                   </div>
                 </form>
               ) : (
-                <div className="mini-empty">
+                <div className="mini-empty mb-4">
                   <MessageSquare size={18} aria-hidden="true" />
                   <p>Enroll in this course to ask a question or reply to other learners.</p>
                 </div>
@@ -562,24 +594,24 @@ export default function CourseDetail() {
                   <p>No questions yet. Be the first to ask.</p>
                 </div>
               ) : (
-                <div className="extra-list">
+                <div className="flex flex-col gap-3">
                   {threads.map((thread) => (
-                    <article className="extra-card" key={thread._id}>
-                      <div className="extra-card__head">
-                        <div className="extra-card__who">
+                    <article className={reviewCard} key={thread._id}>
+                      <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
                           <Avatar name={thread.author?.name || 'Learner'} src={thread.author?.avatarUrl} size="sm" />
-                          <div>
-                            <strong>
+                          <div className="min-w-0">
+                            <strong className="block truncate text-[0.84rem] text-ink">
                               {thread.author?.name || 'Forma learner'}
                               {thread.author?.role === 'educator' ? ' · Educator' : ''}
                             </strong>
-                            <small>{formatDate(thread.createdAt, { withTime: true })}</small>
+                            <small className="block text-[0.72rem] text-muted">{formatDate(thread.createdAt, { withTime: true })}</small>
                           </div>
                         </div>
                         {thread.canDelete && (
                           <button
                             type="button"
-                            className="icon-btn icon-btn--danger"
+                            className="icon-btn icon-btn-danger size-8"
                             onClick={() => deletePost(thread._id)}
                             aria-label="Delete question"
                           >
@@ -587,27 +619,27 @@ export default function CourseDetail() {
                           </button>
                         )}
                       </div>
-                      <p className="extra-card__body">{thread.body}</p>
+                      <p className="whitespace-pre-line text-[0.86rem] leading-[1.6] text-text">{thread.body}</p>
 
                       {(thread.replies?.length > 0 || replyTo === thread._id) && (
-                        <div className="qa-replies">
+                        <div className="mt-3 flex flex-col gap-3 border-l-2 border-line pl-3.5 sm:pl-4">
                           {(thread.replies || []).map((reply) => (
                             <div key={reply._id}>
-                              <div className="extra-card__head">
-                                <div className="extra-card__who">
+                              <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+                                <div className="flex min-w-0 items-center gap-2.5">
                                   <Avatar name={reply.author?.name || 'Learner'} src={reply.author?.avatarUrl} size="xs" />
-                                  <div>
-                                    <strong>
+                                  <div className="min-w-0">
+                                    <strong className="block truncate text-[0.82rem] text-ink">
                                       {reply.author?.name || 'Forma learner'}
                                       {reply.author?.role === 'educator' ? ' · Educator' : ''}
                                     </strong>
-                                    <small>{formatDate(reply.createdAt, { withTime: true })}</small>
+                                    <small className="block text-[0.7rem] text-muted">{formatDate(reply.createdAt, { withTime: true })}</small>
                                   </div>
                                 </div>
                                 {reply.canDelete && (
                                   <button
                                     type="button"
-                                    className="icon-btn icon-btn--danger"
+                                    className="icon-btn icon-btn-danger size-7"
                                     onClick={() => deletePost(reply._id, thread._id)}
                                     aria-label="Delete reply"
                                   >
@@ -615,13 +647,13 @@ export default function CourseDetail() {
                                   </button>
                                 )}
                               </div>
-                              <p className="extra-card__body">{reply.body}</p>
+                              <p className="whitespace-pre-line text-[0.84rem] leading-[1.6] text-text">{reply.body}</p>
                             </div>
                           ))}
                           {replyTo === thread._id && (
-                            <div className="qa-reply-form">
+                            <div className="flex flex-col gap-2 sm:flex-row">
                               <input
-                                className="input input--sm"
+                                className="input input-sm min-w-0 flex-1"
                                 value={replyText}
                                 onChange={(event) => setReplyText(event.target.value)}
                                 placeholder="Write a reply…"
@@ -630,7 +662,7 @@ export default function CourseDetail() {
                               />
                               <button
                                 type="button"
-                                className="btn btn--dark btn--sm"
+                                className="btn btn-primary btn-sm max-sm:w-full"
                                 disabled={qaSaving || !replyText.trim()}
                                 onClick={() => submitReply(thread._id)}
                               >
@@ -644,7 +676,7 @@ export default function CourseDetail() {
                       {(isEnrolled || isOwner) && replyTo !== thread._id && (
                         <button
                           type="button"
-                          className="link-btn"
+                          className="link-btn mt-2.5"
                           onClick={() => {
                             setReplyTo(thread._id);
                             setReplyText('');
@@ -660,49 +692,57 @@ export default function CourseDetail() {
             </section>
           </div>
 
-          <aside className="course-detail__aside">
-            <div className="purchase-card">
+          <aside className="min-w-0 min-[1024px]:sticky min-[1024px]:top-[92px]">
+            <div className="rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-md)] sm:p-6" data-purchase-card>
               {isOwner ? (
                 <>
-                  <span className="purchase-card__flag">You teach this course</span>
-                  <div className="purchase-card__price-row">
-                    <span className="purchase-card__price">{isFree ? 'Free' : formatPrice(course.price)}</span>
-                    <span className={`status-badge status-badge--${course.status}`}>{course.status === 'published' ? 'Published' : 'Draft'}</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-[0.7rem] font-bold text-primary-dark">
+                    You teach this course
+                  </span>
+                  <div className="mb-1.5 mt-3 flex flex-wrap items-center gap-2">
+                    <span className="font-heading text-[2.1rem] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">
+                      {isFree ? 'Free' : formatPrice(course.price)}
+                    </span>
+                    <span className={`status-badge status-badge-${course.status}`}>{course.status === 'published' ? 'Published' : 'Draft'}</span>
                   </div>
-                  <p className="purchase-card__note">
+                  <p className="mb-4 text-[0.8rem] leading-[1.55] text-muted">
                     This is the page students see. Manage lessons, pricing and publishing in the course editor.
                   </p>
-                  <Link to={`/educator/courses/${course._id}/edit`} className="btn btn--dark btn--block btn--lg">
-                    <Pencil size={17} aria-hidden="true" /> Edit course
-                  </Link>
-                  <Link to={`/educator/courses/${course._id}/analytics`} className="btn btn--ghost btn--block">
-                    <BarChart3 size={17} aria-hidden="true" /> View analytics
-                  </Link>
+                  <div className="flex flex-col gap-2.5">
+                    <Link to={`/educator/courses/${course._id}/edit`} className="btn btn-primary btn-block btn-lg">
+                      <Pencil size={17} aria-hidden="true" /> Edit course
+                    </Link>
+                    <Link to={`/educator/courses/${course._id}/analytics`} className="btn btn-ghost btn-block">
+                      <BarChart3 size={17} aria-hidden="true" /> View analytics
+                    </Link>
+                  </div>
                 </>
               ) : isEnrolled ? (
                 <>
-                  <span className="purchase-card__flag purchase-card__flag--success">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[0.7rem] font-bold text-success">
                     <CheckCircle2 size={17} aria-hidden="true" /> You’re enrolled
                   </span>
-                  <div className="purchase-card__progress">
-                    <div>
+                  <div className="mb-4 mt-4">
+                    <div className="mb-2 flex justify-between gap-2.5 text-[0.8rem] text-muted">
                       <span>Your progress</span>
-                      <strong>{enrollment?.progress || 0}%</strong>
+                      <strong className="text-ink">{enrollment?.progress || 0}%</strong>
                     </div>
                     <div className="progress">
                       <span style={{ width: `${enrollment?.progress || 0}%` }} />
                     </div>
-                    <p>{(enrollment?.completedLessonIds?.length || 0)} of {course.lessonCount} lessons complete</p>
+                    <p className="mt-2 text-[0.74rem] text-muted">
+                      {(enrollment?.completedLessonIds?.length || 0)} of {course.lessonCount} lessons complete
+                    </p>
                   </div>
-                  <Link to={continueTo} className="btn btn--dark btn--block btn--lg">
+                  <Link to={continueTo} className="btn btn-primary btn-block btn-lg">
                     <PlayCircle size={18} aria-hidden="true" /> {(enrollment?.progress || 0) > 0 ? 'Continue learning' : 'Start learning'}
                   </Link>
-                  <Link to="/dashboard" className="purchase-card__text-link">
+                  <Link to="/dashboard" className="mt-3 inline-flex items-center gap-1.5 text-[0.8rem] font-semibold text-primary-dark hover:text-primary">
                     Go to My learning <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                   <button
                     type="button"
-                    className={`btn btn--ghost btn--block wishlist-toggle ${wishlisted ? 'is-saved' : ''}`}
+                    className={`btn btn-ghost btn-block mt-3 ${wishlisted ? 'border-primary/40 text-primary-dark' : ''}`}
                     onClick={toggleWishlist}
                     disabled={wishSaving}
                     aria-pressed={wishlisted}
@@ -713,35 +753,39 @@ export default function CourseDetail() {
                 </>
               ) : (
                 <>
-                  <div className="purchase-card__price-row">
-                    <span className="purchase-card__price">{isFree ? 'Free' : formatPrice(course.price)}</span>
-                    {!isFree && <span className="purchase-card__one-time">one-time access</span>}
+                  <div className="mb-1.5 flex flex-wrap items-baseline gap-2">
+                    <span className="font-heading text-[2.1rem] font-extrabold leading-[1.1] tracking-[-0.04em] text-ink">
+                      {isFree ? 'Free' : formatPrice(course.price)}
+                    </span>
+                    {!isFree && <span className="text-[0.78rem] text-muted">one-time access</span>}
                   </div>
-                  <p className="purchase-card__note">
+                  <p className="mb-4 text-[0.8rem] leading-[1.55] text-muted">
                     {isFree
                       ? 'This course is free. Enroll and start learning right away.'
                       : 'Get full access to every lesson. Learn at your own pace.'}
                   </p>
 
-                  <button type="button" className="btn btn--dark btn--block btn--lg" onClick={handlePrimaryAction} disabled={enrolling}>
-                    {enrolling && isFree ? 'Enrolling…' : !user ? 'Log in to enroll' : isFree ? 'Enroll for free' : 'Enroll now'}
-                    {!enrolling && <ArrowRight size={18} aria-hidden="true" />}
-                  </button>
-
-                  {previewCandidate && (
-                    <button type="button" className="btn btn--ghost btn--block" onClick={() => setPreviewLesson(previewCandidate)}>
-                      <PlayCircle size={17} aria-hidden="true" /> Watch free preview
+                  <div className="flex flex-col gap-2.5">
+                    <button type="button" className="btn btn-primary btn-block btn-lg" onClick={handlePrimaryAction} disabled={enrolling}>
+                      {enrolling && isFree ? 'Enrolling…' : !user ? 'Log in to enroll' : isFree ? 'Enroll for free' : 'Enroll now'}
+                      {!enrolling && <ArrowRight size={18} aria-hidden="true" />}
                     </button>
-                  )}
+
+                    {previewCandidate && (
+                      <button type="button" className="btn btn-ghost btn-block" onClick={() => setPreviewLesson(previewCandidate)}>
+                        <PlayCircle size={17} aria-hidden="true" /> Watch free preview
+                      </button>
+                    )}
+                  </div>
 
                   {!isFree && (
-                    <div className="purchase-card__demo">
+                    <div className="mt-3.5 flex items-start gap-2 rounded-[9px] bg-surface-soft p-3 text-[0.72rem] leading-[1.5] text-muted [&_svg]:mt-0.5 [&_svg]:flex-none [&_svg]:text-muted-2">
                       <Info size={16} aria-hidden="true" />
                       <span>Paid courses use a demo checkout. No real money is charged. Enrolling records the sale for the educator’s earnings.</span>
                     </div>
                   )}
 
-                  <ul className="purchase-card__includes">
+                  <ul className="mt-4 flex flex-col gap-2 text-[0.8rem] text-text [&_li]:flex [&_li]:items-center [&_li]:gap-2 [&_svg]:flex-none [&_svg]:text-muted-2">
                     <li><PlayCircle size={16} aria-hidden="true" /> {pluralize(course.lessonCount, 'lesson')} · {formatDuration(course.totalDuration)}</li>
                     <li><Layers size={16} aria-hidden="true" /> {course.level} level</li>
                     <li><Clock3 size={16} aria-hidden="true" /> Learn at your own pace</li>
@@ -750,12 +794,12 @@ export default function CourseDetail() {
                   </ul>
 
                   {course.updatedAt && (
-                    <p className="purchase-card__updated">Last updated {formatDate(course.updatedAt)}</p>
+                    <p className="mt-3 text-[0.72rem] text-muted">Last updated {formatDate(course.updatedAt)}</p>
                   )}
 
                   <button
                     type="button"
-                    className={`btn btn--ghost btn--block wishlist-toggle ${wishlisted ? 'is-saved' : ''}`}
+                    className={`btn btn-ghost btn-block mt-3.5 ${wishlisted ? 'border-primary/40 text-primary-dark' : ''}`}
                     onClick={toggleWishlist}
                     disabled={wishSaving}
                     aria-pressed={wishlisted}
@@ -777,18 +821,18 @@ export default function CourseDetail() {
         size="lg"
       >
         {previewLesson && (
-          <div className="preview-modal">
+          <div className="flex flex-col gap-3">
             <VideoPlayer
               videoUrl={previewLesson.videoUrl}
               title={previewLesson.title || 'Lesson preview'}
               description={previewLesson.description}
               poster={previewLesson.thumbnailUrl || course.thumbnailUrl}
             />
-            <div className="preview-modal__meta">
-              <span className="pill pill--lime">{previewLesson.isPreview ? 'Free preview' : isEnrolled || isOwner ? 'Lesson' : 'Preview'}</span>
+            <div className="flex flex-wrap items-center gap-2.5 text-[0.78rem] text-muted">
+              <span className="pill pill-lime">{previewLesson.isPreview ? 'Free preview' : isEnrolled || isOwner ? 'Lesson' : 'Preview'}</span>
               {previewLesson.duration > 0 && <span>{formatDuration(previewLesson.duration)}</span>}
             </div>
-            {previewLesson.description && <p className="preview-modal__desc">{previewLesson.description}</p>}
+            {previewLesson.description && <p className="text-[0.86rem] leading-[1.6] text-text">{previewLesson.description}</p>}
           </div>
         )}
       </Modal>
@@ -800,31 +844,31 @@ export default function CourseDetail() {
         }}
         title="Checkout"
       >
-        <div className="checkout">
-          <div className="checkout__course">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-soft p-2.5">
             <MediaImage
               src={course.thumbnailUrl}
               alt=""
-              className="checkout__thumb"
+              className="h-[60px] w-[104px] flex-none overflow-hidden rounded-lg bg-[#dbe4f5] object-cover dark:bg-surface-soft"
               width={240}
               height={135}
             />
-            <div>
-              <strong>{course.title}</strong>
-              {educator && <span>by {educator.name}</span>}
-              <small>{pluralize(course.lessonCount, 'lesson')} · {formatDuration(course.totalDuration)}</small>
+            <div className="min-w-0">
+              <strong className="block truncate text-[0.86rem] text-ink">{course.title}</strong>
+              {educator && <span className="block truncate text-[0.74rem] text-muted">by {educator.name}</span>}
+              <small className="block text-[0.72rem] text-muted">{pluralize(course.lessonCount, 'lesson')} · {formatDuration(course.totalDuration)}</small>
             </div>
           </div>
 
-          <div className="extra-form">
+          <div className="flex flex-col gap-2">
             <label className="field-label" htmlFor="coupon-code">
-              <span className="inline-icon"><Ticket size={15} aria-hidden="true" /> Coupon code</span>
+              <span className="inline-flex items-center gap-1.5"><Ticket size={15} aria-hidden="true" /> Coupon code</span>
               <span className="label-hint">Optional</span>
             </label>
-            <div className="coupon-form">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 id="coupon-code"
-                className="input input--sm"
+                className="input input-sm min-w-0 flex-1"
                 value={couponInput}
                 onChange={(event) => {
                   setCouponInput(event.target.value);
@@ -835,7 +879,7 @@ export default function CourseDetail() {
               />
               <button
                 type="button"
-                className="btn btn--soft btn--sm"
+                className="btn btn-soft btn-sm max-sm:w-full"
                 onClick={applyCoupon}
                 disabled={couponChecking || !couponInput.trim()}
               >
@@ -843,11 +887,11 @@ export default function CourseDetail() {
               </button>
             </div>
             {couponError && (
-              <p className="form-alert" style={{ marginBottom: 0 }} role="alert">{couponError}</p>
+              <p className="form-alert mb-0" role="alert">{couponError}</p>
             )}
             {coupon && (
               <p className="hint">
-                Coupon <strong>{coupon.code}</strong> applied: {coupon.percentOff}% off.{' '}
+                Coupon <strong className="text-ink">{coupon.code}</strong> applied: {coupon.percentOff}% off.{' '}
                 <button
                   type="button"
                   className="link-btn"
@@ -862,19 +906,22 @@ export default function CourseDetail() {
             )}
           </div>
 
-          <div className="checkout__rows">
-            <div><span>Course price</span><span>{formatPrice(course.price)}</span></div>
+          <div className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface-soft p-3.5 text-[0.84rem]">
+            <div className="flex justify-between gap-3 text-text"><span>Course price</span><span>{formatPrice(course.price)}</span></div>
             {coupon && (
-              <div>
+              <div className="flex justify-between gap-3 text-success">
                 <span>Discount ({coupon.percentOff}%)</span>
                 <span>−{formatPrice(Math.max(0, course.price - finalPrice))}</span>
               </div>
             )}
-            <div><span>Taxes</span><span>$0</span></div>
-            <div className="checkout__total"><span>Total due today</span><strong>{formatPrice(finalPrice)}</strong></div>
+            <div className="flex justify-between gap-3 text-text"><span>Taxes</span><span>$0</span></div>
+            <div className="flex items-center justify-between gap-3 border-t border-line pt-2.5 text-ink">
+              <span>Total due today</span>
+              <strong className="text-[1.05rem] font-extrabold">{formatPrice(finalPrice)}</strong>
+            </div>
           </div>
 
-          <div className="notice notice--info">
+          <div className="notice notice-info">
             <Info size={18} aria-hidden="true" />
             <span>
               <strong>Demo checkout.</strong> This enrolls you and records the amount for the educator’s earnings.
@@ -882,11 +929,11 @@ export default function CourseDetail() {
             </span>
           </div>
 
-          <div className="checkout__actions">
-            <button type="button" className="btn btn--ghost" onClick={() => setCheckoutOpen(false)} disabled={enrolling}>
+          <div className="flex flex-wrap justify-end gap-2.5 max-sm:flex-col-reverse">
+            <button type="button" className="btn btn-ghost max-sm:w-full" onClick={() => setCheckoutOpen(false)} disabled={enrolling}>
               Cancel
             </button>
-            <button type="button" className="btn btn--dark btn--lg" onClick={enrollInCourse} disabled={enrolling}>
+            <button type="button" className="btn btn-primary btn-lg max-sm:w-full" onClick={enrollInCourse} disabled={enrolling}>
               {enrolling ? 'Enrolling…' : `Pay ${formatPrice(finalPrice)} (demo)`}
             </button>
           </div>
