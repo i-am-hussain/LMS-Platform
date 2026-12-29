@@ -35,8 +35,13 @@ export default function MediaImage({
 
   if (!src) {
     return (
-      <span className={`media-fallback ${className}`.trim()} role="img" aria-label={alt}>
-        <span className="media-fallback__word">forma</span>
+      <span
+        className={`relative flex items-center justify-center overflow-hidden bg-[linear-gradient(135deg,#1d342d_0%,#2f5145_55%,#557668_100%)] text-[#b7e24b] ${className}`.trim()}
+        role="img"
+        aria-label={alt}
+      >
+        <span className="absolute size-[60%] rounded-full border border-dashed border-[#b7e24b]/35" aria-hidden="true" />
+        <span className="relative font-heading text-[clamp(1.4rem,5vw,2.4rem)] font-extrabold tracking-[-0.04em]">forma</span>
       </span>
     );
   }

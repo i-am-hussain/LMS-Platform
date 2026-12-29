@@ -121,6 +121,25 @@ function buildPayload(form, status) {
   };
 }
 
+const panelSection = "panel flex flex-col gap-4";
+const sectionHead = "flex items-start gap-3";
+const sectionNum =
+  "grid size-8 flex-none place-items-center rounded-[9px] bg-primary-soft text-[0.72rem] font-bold text-primary-dark";
+const sectionTitle = "font-heading text-[1.15rem] font-bold leading-tight tracking-[-0.025em] text-ink";
+const sectionText = "mt-1 text-[0.82rem] leading-[1.55] text-muted";
+
+function SectionHead({ number, title, text }) {
+  return (
+    <div className={sectionHead}>
+      <span className={sectionNum}>{number}</span>
+      <div>
+        <h2 className={sectionTitle}>{title}</h2>
+        <p className={sectionText}>{text}</p>
+      </div>
+    </div>
+  );
+}
+
 export default function CourseEditor() {
   const { id } = useParams();
   const isNew = !id;
@@ -342,23 +361,15 @@ export default function CourseEditor() {
 
   if (loadError) {
     return (
-      <div className="container state-box">
-        <span className="empty-card__icon">
+      <div className="wrap flex flex-col items-center gap-2.5 py-16 pb-20 text-center">
+        <span className="empty-icon">
           <ImageIcon size={26} aria-hidden="true" />
         </span>
-        <h1>We could not open the course editor.</h1>
-        <p>{loadError}</p>
-        <div className="state-box__actions">
-          <Link to="/educator" className="btn btn--dark">
-            Back to educator studio
-          </Link>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            onClick={() => setReloadKey((key) => key + 1)}
-          >
-            Try again
-          </button>
+        <h1 className="font-heading text-[clamp(1.7rem,4vw,2.3rem)] font-extrabold text-ink">We could not open the course editor.</h1>
+        <p className="max-w-[520px] text-[0.9rem] text-muted">{loadError}</p>
+        <div className="mt-2 flex flex-wrap justify-center gap-2.5 max-sm:w-full max-sm:flex-col">
+          <Link to="/educator" className="btn btn-primary">Back to educator studio</Link>
+          <button type="button" className="btn btn-ghost" onClick={() => setReloadKey((key) => key + 1)}>Try again</button>
         </div>
       </div>
     );
@@ -368,26 +379,10 @@ export default function CourseEditor() {
   const filledLessons = form.lessons.filter(hasLessonContent);
 
   const checks = [
-    {
-      key: "title",
-      label: "Course title (3+ characters)",
-      ok: form.title.trim().length >= 3,
-    },
-    {
-      key: "description",
-      label: "Description (20+ characters)",
-      ok: form.description.trim().length >= 20,
-    },
-    {
-      key: "thumbnail",
-      label: "Course thumbnail added",
-      ok: Boolean(form.thumbnailUrl.trim()),
-    },
-    {
-      key: "lesson",
-      label: "At least one lesson started",
-      ok: filledLessons.length > 0,
-    },
+    { key: "title", label: "Course title (3+ characters)", ok: form.title.trim().length >= 3 },
+    { key: "description", label: "Description (20+ characters)", ok: form.description.trim().length >= 20 },
+    { key: "thumbnail", label: "Course thumbnail added", ok: Boolean(form.thumbnailUrl.trim()) },
+    { key: "lesson", label: "At least one lesson started", ok: filledLessons.length > 0 },
     {
       key: "lessonReady",
       label: "Every started lesson has a title, video and duration",
@@ -561,46 +556,37 @@ export default function CourseEditor() {
   };
 
   return (
-    <div className="editor-page">
-      <div className="container">
+    <div className="bg-paper pb-14 pt-6">
+      <div className="wrap">
         <Link to="/educator" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" /> Back to educator studio
         </Link>
 
-        <header className="editor-head">
-          <div>
-            <span className="eyebrow">
-              {isNew ? "New course" : "Course editor"}
+        <header className="mb-6 flex flex-col gap-3">
+          <span className="eyebrow mb-0">{isNew ? "New course" : "Course editor"}</span>
+          <h1 className="break-words font-heading text-[clamp(1.7rem,4vw,2.25rem)] font-extrabold leading-tight tracking-[-0.035em] text-ink">
+            {isNew ? "Create a new course" : form.title || "Untitled course"}
+          </h1>
+          <div className="flex flex-wrap items-center gap-2.5 text-[0.82rem] text-muted">
+            <span className={`status-badge status-badge-${form.status}`}>
+              {isPublished ? "Published" : "Draft"}
             </span>
-            <h1>
-              {isNew ? "Create a new course" : form.title || "Untitled course"}
-            </h1>
-            <div className="editor-head__meta">
-              <span className={`status-badge status-badge--${form.status}`}>
-                {isPublished ? "Published" : "Draft"}
-              </span>
-              <span>
-                {id
-                  ? "Changes are saved when you press a save button."
-                  : "Start with the basics. You can save a draft at any time."}
-              </span>
-            </div>
+            <span>
+              {id
+                ? "Changes are saved when you press a save button."
+                : "Start with the basics. You can save a draft at any time."}
+            </span>
           </div>
         </header>
 
-        <div className="editor-grid">
-          <div className="editor-main">
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">01</span>
-                <div>
-                  <h2>Course basics</h2>
-                  <p>
-                    Give learners a clear reason to click and a clear picture of
-                    what they will learn.
-                  </p>
-                </div>
-              </div>
+        <div className="grid grid-cols-1 items-start gap-6 min-[1024px]:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <section className={panelSection}>
+              <SectionHead
+                number="01"
+                title="Course basics"
+                text="Give learners a clear reason to click and a clear picture of what they will learn."
+              />
 
               <div className="field">
                 <label htmlFor="course-title">
@@ -638,9 +624,7 @@ export default function CourseEditor() {
                   <select
                     id="course-category"
                     value={form.category}
-                    onChange={(event) =>
-                      setField("category", event.target.value)
-                    }
+                    onChange={(event) => setField("category", event.target.value)}
                   >
                     {categories.map((category) => (
                       <option key={category} value={category}>
@@ -671,9 +655,7 @@ export default function CourseEditor() {
                   id="course-description"
                   rows={7}
                   value={form.description}
-                  onChange={(event) =>
-                    setField("description", event.target.value)
-                  }
+                  onChange={(event) => setField("description", event.target.value)}
                   placeholder="What is this course about? Who is it for? What will students build or understand by the end?"
                   maxLength={8000}
                 />
@@ -684,35 +666,31 @@ export default function CourseEditor() {
               </div>
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">02</span>
-                <div>
-                  <h2>What students will learn</h2>
-                  <p>
-                    List a few specific outcomes. These appear in the “What
-                    you’ll learn” box on your course page.
-                  </p>
-                </div>
-              </div>
+            <section className={panelSection}>
+              <SectionHead
+                number="02"
+                title="What students will learn"
+                text="List a few specific outcomes. These appear in the “What you’ll learn” box on your course page."
+              />
 
-              <div className="outcome-list">
+              <div className="flex flex-col gap-2.5">
                 {form.outcomes.map((outcome, index) => (
-                  <div className="outcome-row" key={index}>
-                    <span className="outcome-row__num">{index + 1}</span>
+                  <div className="flex items-center gap-2.5" key={index}>
+                    <span className="grid size-7 flex-none place-items-center rounded-full bg-primary-soft text-[0.7rem] font-bold text-primary-dark">
+                      {index + 1}
+                    </span>
                     <input
                       type="text"
+                      className="input input-sm min-w-0 flex-1"
                       value={outcome}
-                      onChange={(event) =>
-                        updateOutcome(index, event.target.value)
-                      }
+                      onChange={(event) => updateOutcome(index, event.target.value)}
                       placeholder="e.g. Build reusable React components with confidence"
                       aria-label={`Learning outcome ${index + 1}`}
                       maxLength={240}
                     />
                     <button
                       type="button"
-                      className="icon-btn icon-btn--danger"
+                      className="icon-btn icon-btn-danger size-8"
                       onClick={() => removeOutcome(index)}
                       aria-label={`Remove learning outcome ${index + 1}`}
                       disabled={form.outcomes.length === 1 && !outcome}
@@ -723,62 +701,49 @@ export default function CourseEditor() {
                 ))}
               </div>
               {form.outcomes.length < 8 && (
-                <button
-                  type="button"
-                  className="btn btn--soft btn--sm"
-                  onClick={addOutcome}
-                >
+                <button type="button" className="btn btn-soft btn-sm self-start" onClick={addOutcome}>
                   <Plus size={15} aria-hidden="true" /> Add outcome
                 </button>
               )}
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">03</span>
-                <div>
-                  <h2>Course thumbnail</h2>
-                  <p>
-                    The first thing students see in the catalog. ImageKit
-                    resizes and optimizes it for every screen.
-                  </p>
-                </div>
-              </div>
+            <section className={panelSection}>
+              <SectionHead
+                number="03"
+                title="Course thumbnail"
+                text="The first thing students see in the catalog. ImageKit resizes and optimizes it for every screen."
+              />
 
-              <div className="thumb-editor">
-                <div className="thumb-editor__preview">
+              <div className="grid grid-cols-1 gap-5 min-[900px]:grid-cols-2">
+                <div className="aspect-video w-full overflow-hidden rounded-xl border border-line bg-[#dbe4f5] dark:bg-surface-soft">
                   <MediaImage
                     src={form.thumbnailUrl}
                     alt="Course thumbnail preview"
-                    className="thumb-editor__img"
+                    className="size-full object-cover"
                     width={720}
                     height={405}
                   />
                 </div>
-                <div className="thumb-editor__controls">
+                <div className="flex min-w-0 flex-col gap-3">
                   {configured ? (
                     <ImageKitUpload
                       kind="image"
                       folder={`${mediaFolderBase}/thumbnail`}
-                      label={
-                        form.thumbnailUrl
-                          ? "Replace thumbnail"
-                          : "Upload thumbnail"
-                      }
+                      label={form.thumbnailUrl ? "Replace thumbnail" : "Upload thumbnail"}
                       onUploaded={handleThumbnailUploaded}
                     />
                   ) : (
-                    <div className="notice notice--info">
+                    <div className="notice notice-info">
                       <Info size={17} aria-hidden="true" />
                       <span>
                         ImageKit uploads are off until you add your keys to{" "}
-                        <code>.env</code>. Paste an image link below to keep
+                        <code className="rounded-md bg-surface/60 px-1.5 py-0.5 text-[0.86em]">.env</code>. Paste an image link below to keep
                         building.
                       </span>
                     </div>
                   )}
 
-                  <div className="field field--tight">
+                  <div className="field gap-1.5">
                     <label htmlFor="thumb-url">
                       {configured ? "Or paste an image URL" : "Image URL"}
                     </label>
@@ -803,59 +768,49 @@ export default function CourseEditor() {
               </div>
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head editor-section__head--split">
-                <div className="editor-section__head-left">
-                  <span className="editor-section__num">04</span>
+            <section className={panelSection}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className={sectionHead}>
+                  <span className={sectionNum}>04</span>
                   <div>
-                    <h2>Curriculum</h2>
-                    <p>
+                    <h2 className={sectionTitle}>Curriculum</h2>
+                    <p className={sectionText}>
                       Add lessons in the order you want students to take them.
                       Videos upload directly to ImageKit.
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn--soft btn--sm"
-                  onClick={addLesson}
-                >
+                <button type="button" className="btn btn-soft btn-sm flex-none" onClick={addLesson}>
                   <Plus size={15} aria-hidden="true" /> Add lesson
                 </button>
               </div>
 
               {form.lessons.length === 0 && (
-                <div className="curriculum-empty">
+                <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed border-line-strong p-5 text-[0.84rem] text-muted">
                   <p>No lessons yet. Add your first lesson to get started.</p>
-                  <button
-                    type="button"
-                    className="btn btn--dark btn--sm"
-                    onClick={addLesson}
-                  >
+                  <button type="button" className="btn btn-primary btn-sm" onClick={addLesson}>
                     <Plus size={15} aria-hidden="true" /> Add lesson
                   </button>
                 </div>
               )}
 
-              <div className="lesson-editor-list">
+              <div className="flex flex-col gap-4">
                 {form.lessons.map((lesson, index) => (
-                  <article className="lesson-editor" key={lesson.key}>
-                    <div className="lesson-editor__head">
-                      <div className="lesson-editor__title">
-                        <span className="lesson-editor__num">
+                  <article className="flex flex-col gap-4 rounded-2xl border border-line bg-surface-soft p-4 sm:p-5" key={lesson.key}>
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="grid size-7 flex-none place-items-center rounded-full border border-line bg-surface text-[0.7rem] font-bold text-muted">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <strong>Lesson {index + 1}</strong>
+                        <strong className="text-[0.88rem] font-semibold text-ink">Lesson {index + 1}</strong>
                         {lesson.isPreview && (
-                          <span className="pill pill--lime pill--tiny">
-                            Free preview
-                          </span>
+                          <span className="pill pill-lime pill-tiny">Free preview</span>
                         )}
                       </div>
-                      <div className="lesson-editor__tools">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
-                          className="icon-btn"
+                          className="icon-btn size-8"
                           onClick={() => moveLesson(index, -1)}
                           disabled={index === 0}
                           aria-label={`Move lesson ${index + 1} up`}
@@ -865,7 +820,7 @@ export default function CourseEditor() {
                         </button>
                         <button
                           type="button"
-                          className="icon-btn"
+                          className="icon-btn size-8"
                           onClick={() => moveLesson(index, 1)}
                           disabled={index === form.lessons.length - 1}
                           aria-label={`Move lesson ${index + 1} down`}
@@ -875,7 +830,7 @@ export default function CourseEditor() {
                         </button>
                         <button
                           type="button"
-                          className="icon-btn icon-btn--danger"
+                          className="icon-btn icon-btn-danger size-8"
                           onClick={() => removeLesson(lesson.key)}
                           aria-label={`Remove lesson ${index + 1}`}
                           title="Remove lesson"
@@ -885,28 +840,22 @@ export default function CourseEditor() {
                       </div>
                     </div>
 
-                    <div className="lesson-editor__grid">
+                    <div className="grid grid-cols-1 gap-3.5 min-[561px]:grid-cols-[minmax(0,1fr)_160px]">
                       <div className="field">
-                        <label htmlFor={`lesson-title-${lesson.key}`}>
-                          Lesson title
-                        </label>
+                        <label htmlFor={`lesson-title-${lesson.key}`}>Lesson title</label>
                         <input
                           id={`lesson-title-${lesson.key}`}
                           type="text"
                           value={lesson.title}
                           onChange={(event) =>
-                            updateLesson(lesson.key, {
-                              title: event.target.value,
-                            })
+                            updateLesson(lesson.key, { title: event.target.value })
                           }
                           placeholder="e.g. Thinking in components"
                           maxLength={140}
                         />
                       </div>
-                      <div className="field field--duration">
-                        <label htmlFor={`lesson-duration-${lesson.key}`}>
-                          Duration (minutes)
-                        </label>
+                      <div className="field">
+                        <label htmlFor={`lesson-duration-${lesson.key}`}>Duration (minutes)</label>
                         <input
                           id={`lesson-duration-${lesson.key}`}
                           type="number"
@@ -915,9 +864,7 @@ export default function CourseEditor() {
                           step="1"
                           value={lesson.duration}
                           onChange={(event) =>
-                            updateLesson(lesson.key, {
-                              duration: event.target.value,
-                            })
+                            updateLesson(lesson.key, { duration: event.target.value })
                           }
                           placeholder="e.g. 12"
                         />
@@ -926,65 +873,49 @@ export default function CourseEditor() {
 
                     <div className="field">
                       <label htmlFor={`lesson-desc-${lesson.key}`}>
-                        Lesson description{" "}
-                        <span className="label-hint">Optional</span>
+                        Lesson description <span className="label-hint">Optional</span>
                       </label>
                       <textarea
                         id={`lesson-desc-${lesson.key}`}
                         rows={2}
                         value={lesson.description}
                         onChange={(event) =>
-                          updateLesson(lesson.key, {
-                            description: event.target.value,
-                          })
+                          updateLesson(lesson.key, { description: event.target.value })
                         }
                         placeholder="One or two sentences about what this lesson covers."
                         maxLength={2000}
                       />
                     </div>
 
-                    <div className="lesson-editor__media">
-                      <div className="lesson-editor__video">
+                    <div className="grid grid-cols-1 gap-4 border-t border-line pt-4 min-[900px]:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
+                      <div className="flex min-w-0 flex-col gap-2.5">
                         <span className="field-label">Lesson video</span>
-                        <div className="lesson-video-row">
+                        <div className="flex flex-col gap-2 min-[561px]:flex-row min-[561px]:items-center">
                           {configured && (
                             <ImageKitUpload
                               kind="video"
                               folder={`${mediaFolderBase}/lessons`}
-                              label={
-                                lesson.videoUrl
-                                  ? "Replace video"
-                                  : "Upload video"
-                              }
-                              compact
-                              onUploaded={(result) =>
-                                handleVideoUploaded(lesson.key, result)
-                              }
+                              label={lesson.videoUrl ? "Replace video" : "Upload video"}
+                              onUploaded={(result) => handleVideoUploaded(lesson.key, result)}
                             />
                           )}
                           <input
-                            className="input input--sm"
+                            className="input input-sm min-w-0 flex-1"
                             type="url"
                             value={lesson.videoUrl}
                             onChange={(event) =>
-                              updateLesson(lesson.key, {
-                                videoUrl: event.target.value,
-                                videoFileId: "",
-                              })
+                              updateLesson(lesson.key, { videoUrl: event.target.value, videoFileId: "" })
                             }
                             placeholder={
-                              configured
-                                ? "Or paste a video link"
-                                : "Paste a video link (MP4, WebM or MOV)"
+                              configured ? "Or paste a video link" : "Paste a video link (MP4, WebM or MOV)"
                             }
                             aria-label={`Lesson ${index + 1} video link`}
                           />
                         </div>
                         {lesson.videoUrl.trim() ? (
-                          <span className="video-ready">
+                          <span className="inline-flex items-center gap-1.5 text-[0.76rem] font-semibold text-success [&_svg]:flex-none">
                             <CheckCircle2 size={15} aria-hidden="true" />
-                            Video ready
-                            {lesson.videoFileId ? " · stored on ImageKit" : ""}
+                            Video ready{lesson.videoFileId ? " · stored on ImageKit" : ""}
                           </span>
                         ) : (
                           <p className="hint">
@@ -995,20 +926,22 @@ export default function CourseEditor() {
                         )}
                       </div>
 
-                      <label className="switch-row">
+                      <label className="flex cursor-pointer items-start gap-3 self-start rounded-xl border border-line bg-surface p-3.5">
                         <input
                           type="checkbox"
+                          className="peer sr-only"
                           checked={lesson.isPreview}
                           onChange={(event) =>
-                            updateLesson(lesson.key, {
-                              isPreview: event.target.checked,
-                            })
+                            updateLesson(lesson.key, { isPreview: event.target.checked })
                           }
                         />
-                        <span className="switch" aria-hidden="true" />
-                        <span className="switch-row__text">
-                          <strong>Free preview</strong>
-                          <small>
+                        <span
+                          className="relative mt-0.5 h-5 w-9 flex-none rounded-full bg-line transition-colors after:absolute after:left-0.5 after:top-0.5 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-primary peer-checked:after:translate-x-4 peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40"
+                          aria-hidden="true"
+                        />
+                        <span className="min-w-0">
+                          <strong className="block text-[0.82rem] font-semibold text-ink">Free preview</strong>
+                          <small className="block text-[0.74rem] leading-[1.45] text-muted">
                             Anyone can watch this lesson before enrolling.
                           </small>
                         </span>
@@ -1019,65 +952,50 @@ export default function CourseEditor() {
               </div>
 
               {form.lessons.length > 0 && (
-                <button
-                  type="button"
-                  className="btn btn--soft btn--sm lesson-add-bottom"
-                  onClick={addLesson}
-                >
+                <button type="button" className="btn btn-soft btn-sm self-start" onClick={addLesson}>
                   <Plus size={15} aria-hidden="true" /> Add another lesson
                 </button>
               )}
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">05</span>
-                <div>
-                  <h2>Pricing</h2>
-                  <p>
-                    Free courses enroll instantly. Paid courses use a demo
-                    checkout in this version.
-                  </p>
-                </div>
-              </div>
+            <section className={panelSection}>
+              <SectionHead
+                number="05"
+                title="Pricing"
+                text="Free courses enroll instantly. Paid courses use a demo checkout in this version."
+              />
 
-              <div className="price-editor">
-                <div className="field field--price">
+              <div className="grid grid-cols-1 items-start gap-5 min-[900px]:grid-cols-[220px_minmax(0,1fr)]">
+                <div className="field">
                   <label htmlFor="course-price">Price (USD)</label>
-                  <div className="price-input">
-                    <span>$</span>
+                  <div className="flex items-center rounded-[9px] border border-line-strong bg-surface pl-3 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+                    <span className="text-[0.9rem] text-muted">$</span>
                     <input
                       id="course-price"
                       type="number"
                       min="0"
                       max="9999"
                       step="0.01"
+                      className="w-full border-0 bg-transparent px-2 py-[11px] text-[0.9rem] text-ink shadow-none outline-none focus:ring-0"
                       value={form.price}
-                      onChange={(event) =>
-                        setField("price", event.target.value)
-                      }
+                      onChange={(event) => setField("price", event.target.value)}
                       onBlur={() =>
                         setField(
                           "price",
-                          String(
-                            Math.max(
-                              0,
-                              Math.min(9999, Number(form.price) || 0),
-                            ),
-                          ),
+                          String(Math.max(0, Math.min(9999, Number(form.price) || 0))),
                         )
                       }
                       placeholder="0"
                     />
                   </div>
                 </div>
-                <div className="price-editor__note">
-                  <strong>
+                <div>
+                  <strong className="block text-[0.88rem] font-semibold text-ink">
                     {Number(form.price) === 0
                       ? "Free course"
                       : `${formatPrice(Number(form.price) || 0)} one-time`}
                   </strong>
-                  <p>
+                  <p className="mt-1 text-[0.8rem] leading-[1.55] text-muted">
                     Set the price to 0 to make the course free. Paid enrollments
                     record the sale for your earnings analytics, but no real
                     payment is processed.
@@ -1086,28 +1004,20 @@ export default function CourseEditor() {
               </div>
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">06</span>
-                <div>
-                  <h2>Course quiz</h2>
-                  <p>
-                    Add multiple-choice questions. Enrolled students take the
-                    quiz on the learning page.
-                  </p>
-                </div>
-              </div>
+            <section className={panelSection}>
+              <SectionHead
+                number="06"
+                title="Course quiz"
+                text="Add multiple-choice questions. Enrolled students take the quiz on the learning page."
+              />
 
               {!id ? (
-                <div className="notice notice--info">
+                <div className="notice notice-info">
                   <Info size={17} aria-hidden="true" />
-                  <span>
-                    Save the course first. The quiz editor opens after the first
-                    save.
-                  </span>
+                  <span>Save the course first. The quiz editor opens after the first save.</span>
                 </div>
               ) : (
-                <div className="extra-section">
+                <div className="flex flex-col gap-4">
                   <div className="form-row">
                     <div className="field">
                       <label htmlFor="quiz-title">Quiz title</label>
@@ -1116,10 +1026,7 @@ export default function CourseEditor() {
                         type="text"
                         value={quiz.title}
                         onChange={(event) =>
-                          setQuiz((current) => ({
-                            ...current,
-                            title: event.target.value,
-                          }))
+                          setQuiz((current) => ({ ...current, title: event.target.value }))
                         }
                         maxLength={140}
                         placeholder="e.g. React basics check"
@@ -1134,28 +1041,23 @@ export default function CourseEditor() {
                         max="100"
                         value={quiz.passPercent}
                         onChange={(event) =>
-                          setQuiz((current) => ({
-                            ...current,
-                            passPercent: event.target.value,
-                          }))
+                          setQuiz((current) => ({ ...current, passPercent: event.target.value }))
                         }
                       />
                     </div>
                   </div>
 
                   {quizAttemptCount > 0 && (
-                    <p className="hint">
-                      Students have made {quizAttemptCount} attempts so far.
-                    </p>
+                    <p className="hint">Students have made {quizAttemptCount} attempts so far.</p>
                   )}
 
                   {quiz.questions.map((item, index) => (
-                    <article className="editor-question" key={item.key}>
-                      <div className="editor-question__head">
-                        <strong>Question {index + 1}</strong>
+                    <article className="flex flex-col gap-2.5 rounded-xl border border-line bg-surface-soft p-3.5 sm:p-4" key={item.key}>
+                      <div className="flex items-center justify-between gap-2.5">
+                        <strong className="text-[0.84rem] font-semibold text-ink">Question {index + 1}</strong>
                         <button
                           type="button"
-                          className="icon-btn icon-btn--danger"
+                          className="icon-btn icon-btn-danger size-8"
                           onClick={() => removeQuestion(item.key)}
                           aria-label={`Remove question ${index + 1}`}
                         >
@@ -1163,43 +1065,36 @@ export default function CourseEditor() {
                         </button>
                       </div>
                       <input
-                        className="input input--sm"
+                        className="input input-sm"
                         type="text"
                         value={item.question}
                         onChange={(event) =>
-                          updateQuestion(item.key, {
-                            question: event.target.value,
-                          })
+                          updateQuestion(item.key, { question: event.target.value })
                         }
                         placeholder="Question text"
                         aria-label={`Question ${index + 1}`}
                       />
-                      <p className="hint">
-                        Pick the radio button next to the correct answer.
-                      </p>
+                      <p className="hint">Pick the radio button next to the correct answer.</p>
                       {item.options.map((option, optionIndex) => (
-                        <div className="editor-option-row" key={optionIndex}>
+                        <div className="flex items-center gap-2" key={optionIndex}>
                           <input
                             type="radio"
+                            className="size-4 flex-none accent-[var(--primary)]"
                             name={`correct-${item.key}`}
                             checked={item.correctIndex === optionIndex}
                             onChange={() =>
-                              updateQuestion(item.key, {
-                                correctIndex: optionIndex,
-                              })
+                              updateQuestion(item.key, { correctIndex: optionIndex })
                             }
                             aria-label={`Mark option ${optionIndex + 1} correct`}
                           />
                           <input
-                            className="input input--sm"
+                            className="input input-sm min-w-0 flex-1"
                             type="text"
                             value={option}
                             onChange={(event) =>
                               updateQuestion(item.key, (current) => ({
                                 options: current.options.map((value, i) =>
-                                  i === optionIndex
-                                    ? event.target.value
-                                    : value,
+                                  i === optionIndex ? event.target.value : value,
                                 ),
                               }))
                             }
@@ -1209,12 +1104,10 @@ export default function CourseEditor() {
                           {item.options.length > 2 && (
                             <button
                               type="button"
-                              className="icon-btn icon-btn--danger"
+                              className="icon-btn icon-btn-danger size-8"
                               onClick={() =>
                                 updateQuestion(item.key, (current) => ({
-                                  options: current.options.filter(
-                                    (_value, i) => i !== optionIndex,
-                                  ),
+                                  options: current.options.filter((_value, i) => i !== optionIndex),
                                   correctIndex:
                                     current.correctIndex === optionIndex
                                       ? 0
@@ -1233,7 +1126,7 @@ export default function CourseEditor() {
                       {item.options.length < 6 && (
                         <button
                           type="button"
-                          className="link-btn"
+                          className="link-btn self-start"
                           onClick={() =>
                             updateQuestion(item.key, (current) => ({
                               options: [...current.options, ""],
@@ -1246,10 +1139,10 @@ export default function CourseEditor() {
                     </article>
                   ))}
 
-                  <div className="extra-form__row">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
-                      className="btn btn--soft btn--sm"
+                      className="btn btn-soft btn-sm"
                       onClick={addQuestion}
                       disabled={quiz.questions.length >= 50}
                     >
@@ -1257,41 +1150,32 @@ export default function CourseEditor() {
                     </button>
                     <button
                       type="button"
-                      className="btn btn--dark btn--sm"
+                      className="btn btn-primary btn-sm"
                       onClick={saveQuiz}
                       disabled={quizSaving}
                     >
-                      <ListChecks size={15} aria-hidden="true" />{" "}
-                      {quizSaving ? "Saving…" : "Save quiz"}
+                      <ListChecks size={15} aria-hidden="true" /> {quizSaving ? "Saving…" : "Save quiz"}
                     </button>
                   </div>
                 </div>
               )}
             </section>
 
-            <section className="panel editor-section">
-              <div className="editor-section__head">
-                <span className="editor-section__num">07</span>
-                <div>
-                  <h2>Coupons</h2>
-                  <p>
-                    Give students a discount code for this course. Codes apply
-                    on the demo checkout.
-                  </p>
-                </div>
-              </div>
+            <section className={panelSection}>
+              <SectionHead
+                number="07"
+                title="Coupons"
+                text="Give students a discount code for this course. Codes apply on the demo checkout."
+              />
 
               {!id ? (
-                <div className="notice notice--info">
+                <div className="notice notice-info">
                   <Info size={17} aria-hidden="true" />
-                  <span>
-                    Save the course first. Coupon tools open after the first
-                    save.
-                  </span>
+                  <span>Save the course first. Coupon tools open after the first save.</span>
                 </div>
               ) : (
-                <div className="extra-section">
-                  <form className="extra-form" onSubmit={createCoupon}>
+                <div className="flex flex-col gap-4">
+                  <form className="flex flex-col gap-3.5" onSubmit={createCoupon}>
                     <div className="form-row">
                       <div className="field">
                         <label htmlFor="coupon-code">Code</label>
@@ -1330,8 +1214,7 @@ export default function CourseEditor() {
                     <div className="form-row">
                       <div className="field">
                         <label htmlFor="coupon-uses">
-                          Usage limit{" "}
-                          <span className="label-hint">0 = no limit</span>
+                          Usage limit <span className="label-hint">0 = no limit</span>
                         </label>
                         <input
                           id="coupon-uses"
@@ -1348,8 +1231,7 @@ export default function CourseEditor() {
                       </div>
                       <div className="field">
                         <label htmlFor="coupon-expiry">
-                          Expiry date{" "}
-                          <span className="label-hint">Optional</span>
+                          Expiry date <span className="label-hint">Optional</span>
                         </label>
                         <input
                           id="coupon-expiry"
@@ -1364,14 +1246,13 @@ export default function CourseEditor() {
                         />
                       </div>
                     </div>
-                    <div className="extra-form__row">
+                    <div className="flex flex-wrap items-center gap-2.5">
                       <button
                         type="submit"
-                        className="btn btn--dark btn--sm"
+                        className="btn btn-primary btn-sm"
                         disabled={couponSaving || !couponForm.code.trim()}
                       >
-                        <Ticket size={15} aria-hidden="true" />{" "}
-                        {couponSaving ? "Creating…" : "Create coupon"}
+                        <Ticket size={15} aria-hidden="true" /> {couponSaving ? "Creating…" : "Create coupon"}
                       </button>
                     </div>
                   </form>
@@ -1379,15 +1260,14 @@ export default function CourseEditor() {
                   {coupons.length === 0 ? (
                     <p className="hint">No coupons yet.</p>
                   ) : (
-                    <div className="extra-list">
+                    <div className="flex flex-col gap-2">
                       {coupons.map((coupon) => (
-                        <div className="coupon-row" key={coupon._id}>
-                          <div>
-                            <span className="coupon-row__code">
-                              <Ticket size={15} aria-hidden="true" />{" "}
-                              {coupon.code}
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface-soft p-3.5" key={coupon._id}>
+                          <div className="min-w-0">
+                            <span className="inline-flex items-center gap-1.5 text-[0.84rem] font-bold tracking-[0.02em] text-ink [&_svg]:text-primary">
+                              <Ticket size={15} aria-hidden="true" /> {coupon.code}
                             </span>
-                            <div className="coupon-row__meta">
+                            <div className="mt-1 break-words text-[0.74rem] text-muted">
                               {coupon.percentOff}% off · used {coupon.usedCount}
                               {coupon.maxUses > 0 ? ` / ${coupon.maxUses}` : ""}
                               {coupon.expiresAt
@@ -1396,17 +1276,17 @@ export default function CourseEditor() {
                               · {coupon.active ? "Active" : "Paused"}
                             </div>
                           </div>
-                          <div className="coupon-row__actions">
+                          <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              className="btn btn--soft btn--sm"
+                              className="btn btn-soft btn-sm"
                               onClick={() => toggleCoupon(coupon._id)}
                             >
                               {coupon.active ? "Pause" : "Resume"}
                             </button>
                             <button
                               type="button"
-                              className="icon-btn icon-btn--danger"
+                              className="icon-btn icon-btn-danger size-8"
                               onClick={() => deleteCoupon(coupon._id)}
                               aria-label={`Delete coupon ${coupon.code}`}
                             >
@@ -1422,13 +1302,20 @@ export default function CourseEditor() {
             </section>
           </div>
 
-          <aside className="editor-side">
-            <div className="editor-side__card">
+          <aside className="min-w-0 min-[1024px]:sticky min-[1024px]:top-[92px]">
+            <div className="panel">
               <span className="eyebrow">Ready to publish?</span>
-              <h2>Publishing checklist</h2>
-              <ul className="checklist">
+              <h2 className="font-heading text-[1.15rem] font-bold leading-tight tracking-[-0.025em] text-ink">
+                Publishing checklist
+              </h2>
+              <ul className="mt-4 flex flex-col gap-2.5">
                 {checks.map((item) => (
-                  <li key={item.key} className={item.ok ? "is-ok" : ""}>
+                  <li
+                    key={item.key}
+                    className={`flex items-start gap-2.5 text-[0.82rem] leading-[1.45] [&_svg]:mt-px [&_svg]:flex-none ${
+                      item.ok ? "text-ink [&_svg]:text-success" : "text-muted"
+                    }`}
+                  >
                     {item.ok ? (
                       <CheckCircle2 size={18} aria-hidden="true" />
                     ) : (
@@ -1439,39 +1326,37 @@ export default function CourseEditor() {
                 ))}
               </ul>
 
-              <div className="editor-side__actions">
+              <div className="mt-5 flex flex-col gap-2.5">
                 {isPublished ? (
                   <>
                     <button
                       type="button"
-                      className="btn btn--dark btn--block btn--lg"
+                      className="btn btn-primary btn-block btn-lg"
                       onClick={() => saveCourse("published")}
                       disabled={saving || !isReady}
                     >
-                      {saving && savingMode === "published"
-                        ? "Saving…"
-                        : "Save changes"}
+                      {saving && savingMode === "published" ? "Saving…" : "Save changes"}
                     </button>
                     <button
                       type="button"
-                      className="btn btn--ghost btn--block"
+                      className="btn btn-ghost btn-block"
                       onClick={() => saveCourse("draft")}
                       disabled={saving}
                     >
-                      {saving && savingMode === "draft"
-                        ? "Unpublishing…"
-                        : "Unpublish course"}
+                      {saving && savingMode === "draft" ? "Unpublishing…" : "Unpublish course"}
                     </button>
                     {!isReady && (
-                      <p className="editor-side__warn">
+                      <p className="text-[0.76rem] leading-[1.5] text-[#b45309] dark:text-[#fcd34d]">
                         Complete the checklist to save changes while published,
                         or unpublish to keep working.
                       </p>
                     )}
                     {id && (
-                      <Link to={`/courses/${id}`} className="editor-side__link">
-                        <ExternalLink size={15} aria-hidden="true" /> View
-                        public page
+                      <Link
+                        to={`/courses/${id}`}
+                        className="inline-flex items-center justify-center gap-1.5 text-[0.8rem] font-semibold text-primary-dark hover:text-primary"
+                      >
+                        <ExternalLink size={15} aria-hidden="true" /> View public page
                       </Link>
                     )}
                   </>
@@ -1479,26 +1364,22 @@ export default function CourseEditor() {
                   <>
                     <button
                       type="button"
-                      className="btn btn--dark btn--block btn--lg"
+                      className="btn btn-primary btn-block btn-lg"
                       onClick={() => saveCourse("published")}
                       disabled={saving || !isReady}
                     >
-                      {saving && savingMode === "published"
-                        ? "Publishing…"
-                        : "Publish course"}
+                      {saving && savingMode === "published" ? "Publishing…" : "Publish course"}
                     </button>
                     <button
                       type="button"
-                      className="btn btn--soft btn--block"
+                      className="btn btn-soft btn-block"
                       onClick={() => saveCourse("draft")}
                       disabled={saving}
                     >
-                      {saving && savingMode === "draft"
-                        ? "Saving…"
-                        : "Save draft"}
+                      {saving && savingMode === "draft" ? "Saving…" : "Save draft"}
                     </button>
                     {!isReady && (
-                      <p className="editor-side__note">
+                      <p className="text-[0.76rem] leading-[1.5] text-muted">
                         Complete the checklist to publish. You can save a draft
                         at any time.
                       </p>
@@ -1507,7 +1388,7 @@ export default function CourseEditor() {
                 )}
               </div>
 
-              <p className="editor-side__hint">
+              <p className="mt-4 text-[0.74rem] leading-[1.5] text-muted">
                 {isPublished
                   ? "Saved changes appear on the public course page right away."
                   : "Published courses appear in the catalog right away."}
